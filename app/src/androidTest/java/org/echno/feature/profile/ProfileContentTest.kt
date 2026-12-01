@@ -50,13 +50,16 @@ class ProfileContentTest {
 
     private var switches = 0
     private var signOuts = 0
+    private var backs = 0
 
     private val account = AccountActions(canSwitchOrganization = true, onSwitchOrganization = { switches++ }, onSignOut = { signOuts++ })
 
     // The layout is pinned, so the tests behave the same on a phone and a tablet emulator.
     private fun show(state: ProfileUiState, layoutWidth: LayoutWidth = LayoutWidth.Compact) {
         composeRule.setContent {
-            EchnoTheme { ProfileContent(uiState = state, onRetry = { retries++ }, account = account, layoutWidth = layoutWidth) }
+            EchnoTheme {
+                ProfileContent(uiState = state, onRetry = { retries++ }, account = account, onBack = { backs++ }, layoutWidth = layoutWidth)
+            }
         }
     }
 
@@ -96,6 +99,24 @@ class ProfileContentTest {
 
         assertEquals(1, switches)
         assertEquals(1, signOuts)
+    }
+
+    @Test
+    fun back_returnsToTheProjects() {
+        show(ProfileUiState.Loaded(profile))
+
+        composeRule.onNodeWithText("Back").performClick()
+
+        assertEquals(1, backs)
+    }
+
+    @Test
+    fun onATablet_backReturnsToTheProjects() {
+        show(ProfileUiState.Loaded(profile), LayoutWidth.Expanded)
+
+        composeRule.onNodeWithText("Back").performClick()
+
+        assertEquals(1, backs)
     }
 
     @Test
