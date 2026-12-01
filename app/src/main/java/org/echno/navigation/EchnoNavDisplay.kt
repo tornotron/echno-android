@@ -21,6 +21,8 @@ import org.echno.feature.auth.ui.welcome.WelcomeScreen
 import org.echno.feature.organization.ui.OrganizationPickerScreen
 import org.echno.feature.organization.ui.join.JoinOrganizationScreen
 import org.echno.feature.profile.ui.ProfileScreen
+import org.echno.feature.project.ui.ProjectDetailScreen
+import org.echno.feature.project.ui.ProjectListScreen
 import org.echno.feature.splash.ui.SplashScreen
 
 /**
@@ -29,8 +31,9 @@ import org.echno.feature.splash.ui.SplashScreen
  * [NavDisplay] shows the last entry and handles the system back gesture.
  *
  * The [sessionState] decides the bottom of the stack (the "root"): Welcome when signed out, the
- * organization picker when signed in without an organization, Profile once one is chosen. Screens push on top of it. When the session changes (sign-in, sign-out, an expired
- * session), the stack is replaced, so Back can never lead to a screen of the previous session.
+ * organization picker when signed in without an organization, the project list once one is chosen.
+ * Screens push on top of it. When the session changes (sign-in, sign-out, an expired session), the
+ * stack is replaced, so Back can never lead to a screen of the previous session.
  */
 @Composable
 fun EchnoNavDisplay(
@@ -89,10 +92,28 @@ fun EchnoNavDisplay(
                 )
             }
             entry<OrganizationPicker> { OrganizationPickerScreen(onJoinOrganization = { backStack.add(JoinOrganization) }) }
-            // Once the code is redeemed the organization is selected, and the session change replaces the stack with Profile.
+            // Once the code is redeemed the organization is selected, and the session change replaces the stack with the projects.
             entry<JoinOrganization> { JoinOrganizationScreen(onBack = { backStack.removeLastOrNull() }) }
+            entry<ProjectList> {
+                ProjectListScreen(
+                    account =
+                    AccountActions(
+                        canSwitchOrganization,
+                        onSwitchOrganization,
+                        onSignOut,
+                        onOpenProfile = { backStack.add(Profile) }
+                    ),
+                    onOpenProject = { id -> backStack.add(ProjectDetail(id)) }
+                )
+            }
+            entry<ProjectDetail> { route ->
+                ProjectDetailScreen(projectId = route.projectId, onBack = { backStack.removeLastOrNull() })
+            }
             entry<Profile> {
-                ProfileScreen(account = AccountActions(canSwitchOrganization, onSwitchOrganization, onSignOut))
+                ProfileScreen(
+                    account = AccountActions(canSwitchOrganization, onSwitchOrganization, onSignOut),
+                    onBack = { backStack.removeLastOrNull() }
+                )
             }
         }
     )
@@ -102,5 +123,5 @@ fun EchnoNavDisplay(
 private fun rootFor(state: SessionState): NavKey? = when (state) {
     SessionState.Loading -> null
     is SessionState.SignedOut -> Welcome()
-    is SessionState.SignedIn -> if (state.organizationId == null) OrganizationPicker else Profile
+    is SessionState.SignedIn -> if (state.organizationId == null) OrganizationPicker else ProjectList
 }

@@ -20,7 +20,13 @@ import org.echno.core.designsystem.component.HeaderPillButton
  * What a signed-in screen can do with the account. Screens don't know about sessions: navigation
  * hands this in, and each screen shows it as fits its layout (a menu on phones, buttons on tablets).
  */
-data class AccountActions(val canSwitchOrganization: Boolean, val onSwitchOrganization: () -> Unit, val onSignOut: () -> Unit) {
+data class AccountActions(
+    val canSwitchOrganization: Boolean,
+    val onSwitchOrganization: () -> Unit,
+    val onSignOut: () -> Unit,
+    /** Opens the user's profile; null on the profile itself. */
+    val onOpenProfile: (() -> Unit)? = null
+) {
     companion object {
         /** For previews and tests. */
         val None = AccountActions(canSwitchOrganization = false, onSwitchOrganization = {}, onSignOut = {})
@@ -34,6 +40,16 @@ fun AccountMenu(actions: AccountActions) {
     Box {
         HeaderPillButton(stringResource(R.string.account_menu), painterResource(R.drawable.ic_account), onClick = { expanded = true })
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            actions.onOpenProfile?.let { onOpenProfile ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.bodyLarge) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_account), contentDescription = null) },
+                    onClick = {
+                        expanded = false
+                        onOpenProfile()
+                    }
+                )
+            }
             if (actions.canSwitchOrganization) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_switch_organization), style = MaterialTheme.typography.bodyLarge) },

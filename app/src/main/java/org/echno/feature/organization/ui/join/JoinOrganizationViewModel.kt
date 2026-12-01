@@ -47,7 +47,7 @@ class JoinOrganizationViewModel @Inject constructor(
 
     /**
      * Redeems the code, then makes the new organization the one the app works in. Navigation
-     * follows the session: once it is selected, Profile replaces the organization screens.
+     * follows the session: once it is selected, the project list replaces the organization screens.
      */
     fun join() {
         val state = _uiState.value

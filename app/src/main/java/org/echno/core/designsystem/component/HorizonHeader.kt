@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -155,6 +156,21 @@ fun PageHeader(
             }
         }
         Horizon(sun = false, height = if (compact) 32.dp else 40.dp, modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+/** "‹ Back" on the navy header, for a screen opened on top of a main one (the profile, a project). */
+@Composable
+fun HeaderBackLink(onBack: () -> Unit, modifier: Modifier = Modifier) {
+    TextButton(
+        onClick = onBack,
+        modifier = modifier.heightIn(min = 48.dp),
+        colors = ButtonDefaults.textButtonColors(contentColor = EchnoTheme.colors.onHeader),
+        contentPadding = PaddingValues(start = 0.dp, end = 12.dp)
+    ) {
+        Icon(painterResource(R.drawable.ic_chevron_back), contentDescription = null, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(stringResource(R.string.action_back), style = MaterialTheme.typography.labelMedium)
     }
 }
 
