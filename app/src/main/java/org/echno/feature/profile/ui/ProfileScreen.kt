@@ -58,6 +58,7 @@ import org.echno.core.designsystem.component.DetailCard
 import org.echno.core.designsystem.component.DetailRow
 import org.echno.core.designsystem.component.ErrorState
 import org.echno.core.designsystem.component.FilledButton
+import org.echno.core.designsystem.component.HeaderBackLink
 import org.echno.core.designsystem.component.Horizon
 import org.echno.core.designsystem.component.HorizonHeader
 import org.echno.core.designsystem.component.LabeledValue
@@ -84,9 +85,14 @@ import org.echno.feature.organization.domain.Organization
 import org.echno.feature.profile.domain.Profile
 
 @Composable
-fun ProfileScreen(account: AccountActions, modifier: Modifier = Modifier, viewModel: ProfileViewModel = hiltViewModel()) {
+fun ProfileScreen(
+    account: AccountActions,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: ProfileViewModel = hiltViewModel()
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    ProfileContent(uiState = uiState, onRetry = viewModel::retry, account = account, modifier = modifier)
+    ProfileContent(uiState = uiState, onRetry = viewModel::retry, account = account, onBack = onBack, modifier = modifier)
 }
 
 /**
@@ -100,30 +106,40 @@ fun ProfileContent(
     onRetry: () -> Unit,
     account: AccountActions,
     modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
     layoutWidth: LayoutWidth = currentLayoutWidth(),
     contacts: ContactLauncher = rememberContactLauncher()
 ) {
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         if (uiState is ProfileUiState.Loaded && layoutWidth == LayoutWidth.Expanded) {
-            WideProfile(uiState.profile, account, contacts)
+            WideProfile(uiState.profile, account, onBack, contacts)
         } else {
-            NarrowProfile(uiState, onRetry, account, contacts)
+            NarrowProfile(uiState, onRetry, account, onBack, contacts)
         }
     }
 }
 
 @Composable
-private fun NarrowProfile(uiState: ProfileUiState, onRetry: () -> Unit, account: AccountActions, contacts: ContactLauncher) {
+private fun NarrowProfile(
+    uiState: ProfileUiState,
+    onRetry: () -> Unit,
+    account: AccountActions,
+    onBack: (() -> Unit)?,
+    contacts: ContactLauncher
+) {
     val profile = (uiState as? ProfileUiState.Loaded)?.profile
     Column(Modifier.fillMaxSize().then(if (profile != null) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
         HorizonHeader {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.profile_title),
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                    style = MaterialTheme.typography.titleLarge
-                )
-                AccountMenu(account)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                onBack?.let { HeaderBackLink(it) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.profile_title),
+                        modifier = Modifier.weight(1f).semantics { heading() },
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    AccountMenu(account)
+                }
             }
             if (profile != null) {
                 Identity(profile, avatarSize = 72.dp, horizontal = true)
@@ -166,7 +182,7 @@ private fun NarrowProfile(uiState: ProfileUiState, onRetry: () -> Unit, account:
 }
 
 @Composable
-private fun WideProfile(profile: Profile, account: AccountActions, contacts: ContactLauncher) {
+private fun WideProfile(profile: Profile, account: AccountActions, onBack: (() -> Unit)?, contacts: ContactLauncher) {
     val colors = EchnoTheme.colors
     Row(Modifier.fillMaxSize()) {
         // Who you are, and what you can do with the account, in the navy panel.
@@ -181,6 +197,7 @@ private fun WideProfile(profile: Profile, account: AccountActions, contacts: Con
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 CompositionLocalProvider(LocalContentColor provides colors.onHeader) {
+                    onBack?.let { HeaderBackLink(it, Modifier.padding(bottom = 4.dp)) }
                     Identity(profile, avatarSize = 104.dp, horizontal = false)
                     profile.organization?.let { OrganizationChip(it, account) }
                     profile.memberSince?.let {
