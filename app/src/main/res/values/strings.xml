@@ -95,6 +95,63 @@
     <string name="action_switch_organization">Switch Organization</string>
     <string name="action_sign_out">Sign Out</string>
 
+    <!-- Projects -->
+    <string name="projects_title">Projects</string>
+    <string name="projects_error_title">Couldn\'t load the projects</string>
+    <string name="projects_empty_title">No projects yet</string>
+    <string name="projects_empty_message">Projects in this organization will appear here.</string>
+    <string name="projects_load_more_error">Couldn\'t load more projects. %1$s</string>
+    <string name="projects_updates_available">Projects have changed since this list was loaded.</string>
+    <string name="projects_refresh_error">Couldn\'t refresh the projects. %1$s</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="projects_progress">%1$d%% Complete</string>
+    <string name="projects_dates">%1$s – %2$s</string>
+    <string name="projects_dates_from">From %1$s</string>
+    <string name="projects_dates_until">Until %1$s</string>
+    <string name="project_status_open">Open</string>
+    <string name="project_status_upcoming">Upcoming</string>
+    <string name="project_status_approved">Approved</string>
+    <string name="project_status_on_hold">On Hold</string>
+    <string name="project_status_completed">Completed</string>
+    <string name="project_status_closed">Closed</string>
+    <string name="project_status_dropped">Dropped</string>
+    <string name="project_status_cancelled">Cancelled</string>
+    <string name="project_type_residential">Residential</string>
+    <string name="project_type_commercial">Commercial</string>
+    <string name="project_type_industrial">Industrial</string>
+    <string name="project_type_infrastructure">Infrastructure</string>
+    <string name="project_type_institutional">Institutional</string>
+    <string name="project_type_mixed_use">Mixed Use</string>
+    <string name="project_type_other">Other</string>
+    <string name="projects_action_view">View Details</string>
+
+    <!-- Project details -->
+    <string name="project_detail_title">Project</string>
+    <string name="project_detail_error_title">Couldn\'t load the project</string>
+    <string name="project_section_overview">Overview</string>
+    <string name="project_section_site">Site</string>
+    <string name="project_section_team">Team</string>
+    <string name="project_section_tasks">Tasks</string>
+    <string name="project_section_attachments">Attachments</string>
+    <string name="project_label_start_date">Start Date</string>
+    <string name="project_label_end_date">End Date</string>
+    <string name="project_label_address">Address</string>
+    <string name="project_label_city">City</string>
+    <string name="project_label_state">State</string>
+    <string name="project_label_postal_code">PIN Code</string>
+    <string name="project_completed_manually">Marked complete by an admin while some tasks were still open.</string>
+    <string name="project_created_on">Created %1$s</string>
+    <string name="project_updated_on">Updated %1$s</string>
+    <string name="project_attachment_unnamed">Untitled File</string>
+    <string name="project_action_call">Call</string>
+    <string name="project_call_description">Call %1$s</string>
+    <string name="project_action_open">Open</string>
+    <string name="project_open_description">Open %1$s</string>
+    <string name="task_status_upcoming">Upcoming</string>
+    <string name="task_status_ongoing">Ongoing</string>
+    <string name="task_status_on_hold">On Hold</string>
+    <string name="task_status_completed">Completed</string>
+
     <!-- Profile -->
     <string name="profile_title">Profile</string>
     <string name="profile_section_contact">Contact</string>
