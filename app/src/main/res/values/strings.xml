@@ -95,6 +95,17 @@
     <string name="action_switch_organization">Switch Organization</string>
     <string name="action_sign_out">Sign Out</string>
 
+    <!-- Main sections: the navigation bar and their screens -->
+    <string name="nav_home">Home</string>
+    <string name="nav_projects">Projects</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_inspections">Inspections</string>
+    <string name="nav_more">More</string>
+    <string name="coming_soon_title">Coming soon</string>
+    <string name="home_coming_soon">A summary of your projects, tasks and inspections will appear here.</string>
+    <string name="tasks_coming_soon">Tasks assigned to you will appear here.</string>
+    <string name="inspections_coming_soon">Site inspections will appear here.</string>
+
     <!-- Projects -->
     <string name="projects_title">Projects</string>
     <string name="projects_error_title">Couldn\'t load the projects</string>
