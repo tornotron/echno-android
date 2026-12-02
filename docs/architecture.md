@@ -25,7 +25,7 @@ Screen (Compose) ──observes──▶ ViewModel ──calls──▶ Reposito
 ```text
 org.echno
 ├── EchnoApplication, MainActivity, MainViewModel   app entry point; MainViewModel exposes the session state
-├── navigation/          EchnoRoutes (every route) and EchnoNavDisplay (the navigation host)
+├── navigation/          EchnoRoutes (every route), EchnoNavDisplay (the navigation host), the main sections and their bar
 ├── core/
 │   ├── auth/            sign-in, tokens, the encrypted session store, SessionManager
 │   ├── network/         Retrofit and OkHttp setup, interceptors, ApiResult, AppError, safeApiCall
@@ -114,11 +114,26 @@ The **session decides the root**, the screen at the bottom of the stack:
 | Being read at launch | Splash |
 | Signed out | Welcome |
 | Signed in, no organization chosen | Organization picker |
-| Signed in with an organization | Profile |
+| Signed in with an organization | Home |
 
 When the session changes (sign-in, sign-out, an expired session), the whole stack is replaced, so
 Back can never return to a screen from the previous session. Other screens are pushed on top with
 `backStack.add(route)`. Each entry gets its own ViewModels, cleared when it is popped.
+
+### Main sections
+
+Once in an organization, the app has five main sections, listed in `TopLevelDestination`: Home,
+Projects, Tasks, Inspections and More (the account: profile, switching organization, signing out).
+While one of them is in view, `EchnoNavigationBar` shows below it, or `EchnoNavigationRail` beside
+it on Expanded windows. A screen opened from a section (a project, the profile) covers the bar and
+has its own way back.
+
+Choosing a section (`showTopLevel`) keeps Home at the bottom and puts that section on top of it,
+so Back from any section returns to Home, and Back from Home leaves the app. The section you leave
+is popped, so it loads afresh when you return.
+
+Home, Tasks and Inspections show `ComingSoonScreen` until their features are built: replace the
+`entry<…>` in `EchnoNavDisplay` with the feature's screen.
 
 ## Design system and screen sizes
 
