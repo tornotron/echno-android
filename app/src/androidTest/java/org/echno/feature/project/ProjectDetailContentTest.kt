@@ -103,16 +103,16 @@ class ProjectDetailContentTest {
     fun emptyParts_areLeftOut() {
         show(ProjectDetailUiState.Loaded(tower.copy(team = emptyList(), tasks = emptyList(), attachments = emptyList())))
 
-        composeRule.onNodeWithText("TEAM").assertDoesNotExist()
-        composeRule.onNodeWithText("TASKS").assertDoesNotExist()
-        composeRule.onNodeWithText("ATTACHMENTS").assertDoesNotExist()
+        composeRule.onNodeWithText("Team").assertDoesNotExist()
+        composeRule.onNodeWithText("Tasks").assertDoesNotExist()
+        composeRule.onNodeWithText("Attachments").assertDoesNotExist()
     }
 
     @Test
     fun back_goesBack() {
         show(ProjectDetailUiState.Loading)
 
-        composeRule.onNodeWithText("Back").performClick()
+        composeRule.onNodeWithContentDescription("Back").performClick()
 
         assertEquals(1, backs)
     }

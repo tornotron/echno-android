@@ -2,6 +2,7 @@ package org.echno.feature.project
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -70,7 +71,7 @@ class ProjectListContentTest {
         composeRule.onNodeWithText("Tower B, Riverside Residences").assertIsDisplayed()
         composeRule.onNodeWithText("Mixed Use · Chennai, Tamil Nadu").assertIsDisplayed()
         composeRule.onNodeWithText("On Hold").assertIsDisplayed()
-        composeRule.onNodeWithText("35% Complete").assertIsDisplayed()
+        composeRule.onNodeWithText("35%").assertIsDisplayed()
         composeRule.onNodeWithText("From", substring = true).assertIsDisplayed()
         assertEquals(0, loadMores)
     }
@@ -127,7 +128,7 @@ class ProjectListContentTest {
     fun accountMenu_opensTheProfile() {
         show(ProjectListUiState.Loaded(listOf(tower), canLoadMore = false))
 
-        composeRule.onNodeWithText("Account").performClick()
+        composeRule.onNodeWithContentDescription("Account").performClick()
         composeRule.onNodeWithText("Profile").performClick()
 
         assertEquals(1, profileOpens)
