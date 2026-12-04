@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -26,12 +27,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -57,19 +58,19 @@ import org.echno.R
 import org.echno.core.designsystem.component.DetailCard
 import org.echno.core.designsystem.component.DetailRow
 import org.echno.core.designsystem.component.ErrorState
+import org.echno.core.designsystem.component.BackButton
+import org.echno.core.designsystem.component.BrandBar
 import org.echno.core.designsystem.component.FilledButton
-import org.echno.core.designsystem.component.HeaderBackLink
-import org.echno.core.designsystem.component.Horizon
-import org.echno.core.designsystem.component.HorizonHeader
 import org.echno.core.designsystem.component.LabeledValue
 import org.echno.core.designsystem.component.LoadingState
 import org.echno.core.designsystem.component.OutlineButton
 import org.echno.core.designsystem.component.RowActionButton
+import org.echno.core.designsystem.component.ScreenHeader
 import org.echno.core.designsystem.component.SectionHeader
-import org.echno.core.designsystem.component.SiteTag
-import org.echno.core.designsystem.theme.Bricolage
+import org.echno.core.designsystem.component.Tag
+import org.echno.core.designsystem.component.cardBorder
+import org.echno.core.designsystem.theme.Atkinson
 import org.echno.core.designsystem.theme.EchnoTheme
-import org.echno.core.designsystem.theme.HeaderChipShape
 import org.echno.core.ui.AccountActions
 import org.echno.core.ui.AccountMenu
 import org.echno.core.ui.ContactLauncher
@@ -96,9 +97,9 @@ fun ProfileScreen(
 }
 
 /**
- * Phones (and tablets held upright): the horizon header with who you are, then the numbered
- * sections. Tablets on their side: who you are and the account actions in a navy panel on the
- * left, the sections in two columns on the right.
+ * Phones (and tablets held upright): the header with a card of who you are, then the sections.
+ * Tablets on their side: who you are and the account actions in a white panel on the left, the
+ * sections in two columns on the right.
  */
 @Composable
 fun ProfileContent(
@@ -129,22 +130,13 @@ private fun NarrowProfile(
 ) {
     val profile = (uiState as? ProfileUiState.Loaded)?.profile
     Column(Modifier.fillMaxSize().then(if (profile != null) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
-        HorizonHeader {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                onBack?.let { HeaderBackLink(it) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(R.string.profile_title),
-                        modifier = Modifier.weight(1f).semantics { heading() },
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                    AccountMenu(account)
-                }
-            }
-            if (profile != null) {
-                Identity(profile, avatarSize = 72.dp, horizontal = true)
-                profile.organization?.let { OrganizationChip(it, account) }
-            }
+        ScreenHeader(
+            title = stringResource(R.string.profile_title),
+            modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = 680.dp),
+            onBack = onBack,
+            actions = { AccountMenu(account) }
+        ) {
+            if (profile != null) IdentityCard(profile, account)
         }
         when (uiState) {
             ProfileUiState.Loading -> LoadingState(Modifier.weight(1f))
@@ -162,7 +154,7 @@ private fun NarrowProfile(
                         .align(Alignment.CenterHorizontally)
                         .widthIn(max = 640.dp)
                         .navigationBarsPadding()
-                        .padding(start = 20.dp, top = 4.dp, end = 20.dp, bottom = 24.dp),
+                        .padding(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
                     val sections = sectionsFor(uiState.profile, contacts)
@@ -183,37 +175,31 @@ private fun NarrowProfile(
 
 @Composable
 private fun WideProfile(profile: Profile, account: AccountActions, onBack: (() -> Unit)?, contacts: ContactLauncher) {
-    val colors = EchnoTheme.colors
     Row(Modifier.fillMaxSize()) {
-        // Who you are, and what you can do with the account, in the navy panel.
-        Column(Modifier.width(360.dp).fillMaxHeight().background(colors.header)) {
+        // Who you are, and what you can do with the account, in a white panel down the side.
+        Column(Modifier.width(360.dp).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainerLowest)) {
             Column(
                 modifier =
                 Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .statusBarsPadding()
-                    .padding(start = 32.dp, top = 40.dp, end = 32.dp),
+                    .padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
-                CompositionLocalProvider(LocalContentColor provides colors.onHeader) {
-                    onBack?.let { HeaderBackLink(it, Modifier.padding(bottom = 4.dp)) }
-                    Identity(profile, avatarSize = 104.dp, horizontal = false)
-                    profile.organization?.let { OrganizationChip(it, account) }
-                    profile.memberSince?.let {
-                        Text(
-                            stringResource(R.string.profile_member_since, it.format(dateFormat())),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.onHeaderMuted
-                        )
-                    }
+                BrandBar()
+                onBack?.let { BackButton(it, Modifier.offset(x = (-12).dp)) }
+                Identity(profile, avatarSize = 104.dp, horizontal = false)
+                profile.organization?.let { OrganizationChip(it, account) }
+                profile.memberSince?.let {
+                    Text(
+                        stringResource(R.string.profile_member_since, it.format(dateFormat())),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
-            Horizon(sun = true, height = 96.dp, ground = colors.headerChip, sunRadius = 34.dp, sunCenterY = 0.65f)
             Column(
-                modifier = Modifier.fillMaxWidth().background(
-                    colors.headerChip
-                ).navigationBarsPadding().padding(start = 32.dp, top = 4.dp, end = 32.dp, bottom = 28.dp),
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 32.dp, top = 4.dp, end = 32.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 if (account.canSwitchOrganization) {
@@ -222,8 +208,6 @@ private fun WideProfile(profile: Profile, account: AccountActions, onBack: (() -
                         onClick = account.onSwitchOrganization,
                         modifier = Modifier.fillMaxWidth(),
                         height = 52.dp,
-                        contentColor = colors.onHeader,
-                        borderColor = colors.onHeaderMuted,
                         icon = painterResource(R.drawable.ic_organization)
                     )
                 }
@@ -232,12 +216,11 @@ private fun WideProfile(profile: Profile, account: AccountActions, onBack: (() -
                     onClick = account.onSignOut,
                     modifier = Modifier.fillMaxWidth(),
                     height = 52.dp,
-                    containerColor = MaterialTheme.colorScheme.background,
-                    contentColor = MaterialTheme.colorScheme.onBackground,
                     icon = painterResource(R.drawable.ic_sign_out)
                 )
             }
         }
+        VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         // The sections, in two columns: Contact on the left, the rest on the right.
         val sections = sectionsFor(profile, contacts)
         Row(
@@ -257,7 +240,23 @@ private fun WideProfile(profile: Profile, account: AccountActions, onBack: (() -
     }
 }
 
-/** Initials, name and role. Sits on the navy header, so it uses the header's content colour. */
+/** Who you are and where you work, on a white card under the page title. */
+@Composable
+private fun IdentityCard(profile: Profile, account: AccountActions) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = cardBorder()
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Identity(profile, avatarSize = 64.dp, horizontal = true)
+            profile.organization?.let { OrganizationChip(it, account) }
+        }
+    }
+}
+
+/** Initials, name and role: side by side on a card, or stacked in the tablet's side panel. */
 @Composable
 private fun Identity(profile: Profile, avatarSize: Dp, horizontal: Boolean) {
     val avatar: @Composable () -> Unit = {
@@ -271,11 +270,11 @@ private fun Identity(profile: Profile, avatarSize: Dp, horizontal: Boolean) {
             Box(contentAlignment = Alignment.Center) {
                 Text(
                     initials(profile.name),
-                    fontFamily = Bricolage,
-                    fontWeight = MaterialTheme.typography.headlineMedium.fontWeight,
+                    fontFamily = Atkinson,
+                    fontWeight = FontWeight.Bold,
                     // Sized from the circle in dp, not in sp: the initials are part of the avatar, so they
                     // keep to it at any text size (the name beside it is what grows).
-                    fontSize = with(LocalDensity.current) { (avatarSize * 0.39f).toSp() }
+                    fontSize = with(LocalDensity.current) { (avatarSize * 0.36f).toSp() }
                 )
             }
         }
@@ -284,16 +283,20 @@ private fun Identity(profile: Profile, avatarSize: Dp, horizontal: Boolean) {
         Text(
             profile.name,
             modifier = Modifier.semantics { heading() },
-            style = if (horizontal) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge
+            style = if (horizontal) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall
         )
         profile.role?.let {
-            Text(stringResource(it.labelRes()), style = MaterialTheme.typography.bodyLarge, color = EchnoTheme.colors.onHeaderMuted)
+            Text(
+                stringResource(it.labelRes()),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
     if (horizontal) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             avatar()
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp), content = text)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp), content = text)
         }
     } else {
         avatar()
@@ -301,34 +304,55 @@ private fun Identity(profile: Profile, avatarSize: Dp, horizontal: Boolean) {
     }
 }
 
-/** The organization you're working in. Tapping it switches organization, when you belong to more than one. */
+/**
+ * The organization you're working in, as a grey pill. Tapping it switches organization when you
+ * belong to more than one, and a chevron says so.
+ */
 @Composable
 private fun OrganizationChip(organization: Organization, account: AccountActions) {
-    val colors = EchnoTheme.colors
     val switchLabel = stringResource(R.string.action_switch_organization)
     val content: @Composable () -> Unit = {
         Row(
-            modifier = Modifier.heightIn(min = 40.dp).padding(horizontal = 14.dp),
+            modifier = Modifier.heightIn(min = 40.dp).padding(start = 14.dp, end = if (account.canSwitchOrganization) 10.dp else 14.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(painterResource(R.drawable.ic_organization), contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(organization.name, style = MaterialTheme.typography.bodyMedium)
+            Icon(
+                painterResource(R.drawable.ic_organization),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Text(organization.name, style = MaterialTheme.typography.labelMedium)
+            if (account.canSwitchOrganization) {
+                Icon(
+                    painterResource(R.drawable.ic_chevron_right),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
     // TalkBack says "double-tap to Switch Organization" rather than a bare "button".
     val clickable =
         if (account.canSwitchOrganization) {
-            Modifier.clip(HeaderChipShape).clickable(onClickLabel = switchLabel, role = Role.Button, onClick = account.onSwitchOrganization)
+            Modifier.clip(CircleShape).clickable(onClickLabel = switchLabel, role = Role.Button, onClick = account.onSwitchOrganization)
         } else {
             Modifier
         }
-    Surface(modifier = clickable, shape = HeaderChipShape, color = colors.headerChip, contentColor = colors.onHeader, content = content)
+    Surface(
+        modifier = clickable,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        content = content
+    )
 }
 
 /**
- * The numbered sections that have something to show: Contact, Work, Personal. Rows without a value
- * are left out, and so is a section with nothing in it; numbering follows what's shown.
+ * The sections that have something to show: Contact, Work, Personal. Rows without a value are left
+ * out, and so is a section with nothing in it.
  */
 @Composable
 private fun sectionsFor(profile: Profile, contacts: ContactLauncher): List<@Composable () -> Unit> {
@@ -392,10 +416,10 @@ private fun sectionsFor(profile: Profile, contacts: ContactLauncher): List<@Comp
     if (contact.isNotEmpty()) titles += stringResource(R.string.profile_section_contact) to { ContactCard(contact) }
     if (work.isNotEmpty() || tags.isNotEmpty()) titles += stringResource(R.string.profile_section_work) to { WorkCard(work, tags) }
     if (personal.isNotEmpty()) titles += stringResource(R.string.profile_section_personal) to { GridCard(personal, columns = 3) }
-    return titles.mapIndexed { index, (title, card) ->
+    return titles.map { (title, card) ->
         {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeader(index + 1, title)
+                SectionHeader(title)
                 card()
             }
         }
@@ -438,7 +462,7 @@ private fun WorkCard(values: List<Pair<String, String>>, tagGroups: List<Pair<St
             Column(Modifier.padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    tags.forEach { SiteTag(it) }
+                    tags.forEach { Tag(it) }
                 }
             }
         }

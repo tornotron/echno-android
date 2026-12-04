@@ -40,7 +40,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -58,10 +57,12 @@ import kotlinx.coroutines.flow.filter
 import org.echno.R
 import org.echno.core.designsystem.component.EmptyState
 import org.echno.core.designsystem.component.ErrorState
-import org.echno.core.designsystem.component.HorizonHeader
 import org.echno.core.designsystem.component.LoadingState
 import org.echno.core.designsystem.component.OutlineButton
-import org.echno.core.designsystem.component.SiteTag
+import org.echno.core.designsystem.component.ProgressBar
+import org.echno.core.designsystem.component.ScreenHeader
+import org.echno.core.designsystem.component.Tag
+import org.echno.core.designsystem.component.cardBorder
 import org.echno.core.designsystem.theme.EchnoTheme
 import org.echno.core.network.AppError
 import org.echno.core.ui.AccountActions
@@ -123,16 +124,7 @@ fun ProjectListContent(
 ) {
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column {
-            HorizonHeader {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(R.string.projects_title),
-                        modifier = Modifier.weight(1f).semantics { heading() },
-                        style = MaterialTheme.typography.headlineSmall
-                    )
-                    AccountMenu(account)
-                }
-            }
+            ScreenHeader(stringResource(R.string.projects_title), actions = { AccountMenu(account) })
             Box(Modifier.weight(1f)) {
                 when (uiState) {
                     ProjectListUiState.Loading -> LoadingState()
@@ -289,8 +281,8 @@ private fun LoadMoreFooter(error: AppError?, onRetry: () -> Unit) {
 }
 
 /**
- * The name and status, what and where it is, how far along, and when it runs. Tapping it opens the
- * project's page. TalkBack reads it as one item and says "double-tap to View Details".
+ * The status, name, what and where it is, how far along (a large figure and a bar), and when it runs.
+ * Tapping it opens the project's page. TalkBack reads it as one item and says "double-tap to View Details".
  */
 @Composable
 private fun ProjectCard(project: Project, onOpen: () -> Unit) {
@@ -302,22 +294,24 @@ private fun ProjectCard(project: Project, onOpen: () -> Unit) {
             .clip(MaterialTheme.shapes.large)
             .clickable(onClickLabel = openLabel, role = Role.Button, onClick = onOpen),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLowest
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = cardBorder()
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(project.name, style = MaterialTheme.typography.titleSmall)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    project.status?.let { Tag(stringResource(it.labelRes()), Modifier.padding(bottom = 4.dp), tone = it.tone()) }
+                    Text(project.name, style = MaterialTheme.typography.titleMedium)
                     projectSubtitle(project)?.let {
                         Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                project.status?.let { SiteTag(stringResource(it.labelRes()), tone = it.tone()) }
+                project.progress?.let { ProgressFigure(it) }
             }
-            project.progress?.let { ProjectProgress(it) }
+            project.progress?.let { ProgressBar(it) }
             dateRange(project.startDate, project.endDate)?.let {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -330,6 +324,19 @@ private fun ProjectCard(project: Project, onOpen: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** "68%" over "Complete", at the top right of a card. */
+@Composable
+private fun ProgressFigure(progress: Int) {
+    Column(horizontalAlignment = Alignment.End) {
+        Text(stringResource(R.string.projects_progress_value, progress), style = MaterialTheme.typography.titleLarge)
+        Text(
+            stringResource(R.string.projects_progress_label),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

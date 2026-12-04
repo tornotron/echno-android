@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -38,13 +36,13 @@ import org.echno.R
 import org.echno.core.designsystem.component.DetailCard
 import org.echno.core.designsystem.component.DetailRow
 import org.echno.core.designsystem.component.ErrorState
-import org.echno.core.designsystem.component.HeaderBackLink
-import org.echno.core.designsystem.component.HorizonHeader
 import org.echno.core.designsystem.component.LabeledValue
 import org.echno.core.designsystem.component.LoadingState
+import org.echno.core.designsystem.component.ProgressBar
 import org.echno.core.designsystem.component.RowActionButton
+import org.echno.core.designsystem.component.ScreenHeader
 import org.echno.core.designsystem.component.SectionHeader
-import org.echno.core.designsystem.component.SiteTag
+import org.echno.core.designsystem.component.Tag
 import org.echno.core.designsystem.theme.EchnoTheme
 import org.echno.core.ui.ContactLauncher
 import org.echno.core.ui.LayoutWidth
@@ -75,10 +73,9 @@ fun ProjectDetailScreen(
 }
 
 /**
- * The horizon header with the project's name, what and where it is, then the numbered sections:
- * Overview, Site, Team, Tasks, Attachments. A section with nothing in it is left out, and numbering
- * follows what's shown. Tablets on their side put the sections in two columns: the project on the
- * left, its people, work and files on the right.
+ * The header with a way back, the project's name, and what and where it is, then the sections:
+ * Overview, Site, Team, Tasks, Attachments. A section with nothing in it is left out. Tablets on their
+ * side put the sections in two columns: the project on the left, its people, work and files on the right.
  */
 @Composable
 fun ProjectDetailContent(
@@ -93,19 +90,11 @@ fun ProjectDetailContent(
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         val detail = (uiState as? ProjectDetailUiState.Loaded)?.detail
         Column(Modifier.fillMaxSize().then(if (detail != null) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
-            HorizonHeader {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    HeaderBackLink(onBack)
-                    Text(
-                        detail?.project?.name ?: stringResource(R.string.project_detail_title),
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.headlineSmall
-                    )
-                    detail?.let { projectSubtitle(it.project) }?.let {
-                        Text(it, style = MaterialTheme.typography.bodyMedium, color = EchnoTheme.colors.onHeaderMuted)
-                    }
-                }
-            }
+            ScreenHeader(
+                title = detail?.project?.name ?: stringResource(R.string.project_detail_title),
+                subtitle = detail?.let { projectSubtitle(it.project) },
+                onBack = onBack
+            )
             when (uiState) {
                 ProjectDetailUiState.Loading -> LoadingState(Modifier.weight(1f))
                 is ProjectDetailUiState.Error ->
@@ -137,11 +126,11 @@ private fun DetailSections(
     modifier: Modifier = Modifier
 ) {
     val sections = sectionsFor(detail, contacts, onOpenLink)
-    val numbered: List<Pair<Section, @Composable () -> Unit>> =
-        sections.mapIndexed { index, section ->
+    val titled: List<Pair<Section, @Composable () -> Unit>> =
+        sections.map { section ->
             section to @Composable {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SectionHeader(index + 1, section.title)
+                    SectionHeader(section.title)
                     section.content()
                 }
             }
@@ -157,14 +146,14 @@ private fun DetailSections(
         if (wide) {
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                    numbered.filter { (section) -> section.leftColumn }.forEach { (_, show) -> show() }
+                    titled.filter { (section) -> section.leftColumn }.forEach { (_, show) -> show() }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                    numbered.filterNot { (section) -> section.leftColumn }.forEach { (_, show) -> show() }
+                    titled.filterNot { (section) -> section.leftColumn }.forEach { (_, show) -> show() }
                 }
             }
         } else {
-            numbered.forEach { (_, show) -> show() }
+            titled.forEach { (_, show) -> show() }
         }
         record(detail)?.let {
             Text(
@@ -225,7 +214,7 @@ private fun OverviewCard(detail: ProjectDetail) {
     if (project.status != null || project.progress != null) {
         parts += {
             Column(Modifier.padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                project.status?.let { SiteTag(stringResource(it.labelRes()), tone = it.tone()) }
+                project.status?.let { Tag(stringResource(it.labelRes()), tone = it.tone()) }
                 project.progress?.let { ProjectProgress(it) }
                 if (detail.completedManually) {
                     Text(
@@ -265,17 +254,12 @@ private fun OverviewCard(detail: ProjectDetail) {
     }
 }
 
-/** A bar and "35% Complete": how far along a project is, on its card and its page. */
+/** The amber bar and "35% Complete": how far along a project is, on its page. */
 @Composable
-internal fun ProjectProgress(progress: Int, modifier: Modifier = Modifier) {
+private fun ProjectProgress(progress: Int, modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        LinearProgressIndicator(
-            progress = { progress / 100f },
-            modifier = Modifier.weight(1f),
-            color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.primaryContainer
-        )
-        Text(stringResource(R.string.projects_progress, progress), style = MaterialTheme.typography.bodySmall)
+        ProgressBar(progress, Modifier.weight(1f))
+        Text(stringResource(R.string.projects_progress, progress), style = MaterialTheme.typography.labelSmall)
     }
 }
 
@@ -307,7 +291,7 @@ private fun TasksCard(tasks: List<ProjectTask>) {
             val status = task.status
             val tag: (@Composable RowScope.() -> Unit)? =
                 if (status != null) {
-                    { SiteTag(stringResource(status.labelRes()), tone = status.tone()) }
+                    { Tag(stringResource(status.labelRes()), tone = status.tone()) }
                 } else {
                     null
                 }
