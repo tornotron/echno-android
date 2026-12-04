@@ -39,17 +39,17 @@ data object Home : NavKey
 @Serializable
 data object ProjectList : NavKey
 
-/** The user's tasks. */
+/** Scanning on site, the raised button in the middle of the navigation bar. */
 @Serializable
-data object TaskList : NavKey
+data object Scan : NavKey
 
-/** Site inspections. */
+/** Updates for the user. */
 @Serializable
-data object InspectionList : NavKey
+data object NotificationList : NavKey
 
-/** The account: the profile, switching organization, signing out. */
+/** Everything else, and the account: the profile, switching organization, signing out. */
 @Serializable
-data object More : NavKey
+data object Menu : NavKey
 
 /** One project's details, opened by tapping it in the list. */
 @Serializable

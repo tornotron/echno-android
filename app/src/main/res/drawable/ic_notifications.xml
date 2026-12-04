@@ -1,18 +1,18 @@
-<!-- A checklist: the Tasks section of the navigation bar.
-     Stroke icon drawn on a 24-unit grid like the Dusk Blueprint designs; Compose's Icon tints it. -->
+<!-- A bell: the Notifications section of the navigation bar.
+     Stroke icon drawn on a 24-unit grid; Compose's Icon tints it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M11,6h9M11,12h9M11,18h9"
+        android:pathData="M6,16V11a6,6 0,0 1,12,0v5l1.5,2h-15z"
         android:strokeWidth="2"
         android:strokeColor="#FF000000"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M4,6l1.5,1.5L8,5M4,12l1.5,1.5L8,11M4,18l1.5,1.5L8,17"
+        android:pathData="M10,21h4"
         android:strokeWidth="2"
         android:strokeColor="#FF000000"
         android:strokeLineCap="round"
