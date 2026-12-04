@@ -19,7 +19,7 @@ class EchnoNavigationBarTest {
     val composeRule = createComposeRule()
 
     private val selections = mutableListOf<TopLevelDestination>()
-    private val labels = listOf("Home", "Projects", "Tasks", "Inspections", "More")
+    private val labels = listOf("Home", "Projects", "Scan", "Notifications", "Menu")
 
     @Test
     fun barShowsEverySectionAndMarksTheCurrentOne() {
@@ -38,9 +38,10 @@ class EchnoNavigationBarTest {
             EchnoTheme { EchnoNavigationBar(selected = TopLevelDestination.Home, onSelect = { selections += it }) }
         }
 
-        composeRule.onNodeWithText("Inspections").performClick()
+        composeRule.onNodeWithText("Notifications").performClick()
+        composeRule.onNodeWithText("Scan").performClick()
 
-        assertEquals(listOf(TopLevelDestination.Inspections), selections)
+        assertEquals(listOf(TopLevelDestination.Notifications, TopLevelDestination.Scan), selections)
     }
 
     @Test
@@ -51,8 +52,9 @@ class EchnoNavigationBarTest {
 
         labels.forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
         composeRule.onNodeWithText("Home").assertIsSelected()
-        composeRule.onNodeWithText("More").performClick()
+        composeRule.onNodeWithText("Menu").performClick()
+        composeRule.onNodeWithText("Scan").performClick()
 
-        assertEquals(listOf(TopLevelDestination.More), selections)
+        assertEquals(listOf(TopLevelDestination.Menu, TopLevelDestination.Scan), selections)
     }
 }

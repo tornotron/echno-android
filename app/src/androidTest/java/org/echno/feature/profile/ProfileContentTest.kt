@@ -2,6 +2,7 @@ package org.echno.feature.profile
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -92,9 +93,9 @@ class ProfileContentTest {
     fun accountMenu_switchesOrganizationAndSignsOut() {
         show(ProfileUiState.Loaded(profile))
 
-        composeRule.onNodeWithText("Account").performClick()
+        composeRule.onNodeWithContentDescription("Account").performClick()
         composeRule.onNodeWithText("Switch Organization").performClick()
-        composeRule.onNodeWithText("Account").performClick()
+        composeRule.onNodeWithContentDescription("Account").performClick()
         composeRule.onNodeWithText("Sign Out").performClick()
 
         assertEquals(1, switches)
@@ -105,7 +106,7 @@ class ProfileContentTest {
     fun back_returnsToTheProjects() {
         show(ProfileUiState.Loaded(profile))
 
-        composeRule.onNodeWithText("Back").performClick()
+        composeRule.onNodeWithContentDescription("Back").performClick()
 
         assertEquals(1, backs)
     }
@@ -114,7 +115,7 @@ class ProfileContentTest {
     fun onATablet_backReturnsToTheProjects() {
         show(ProfileUiState.Loaded(profile), LayoutWidth.Expanded)
 
-        composeRule.onNodeWithText("Back").performClick()
+        composeRule.onNodeWithContentDescription("Back").performClick()
 
         assertEquals(1, backs)
     }
