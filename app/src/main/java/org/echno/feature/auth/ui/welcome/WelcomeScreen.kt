@@ -50,7 +50,7 @@ import org.echno.core.designsystem.component.ButtonHeight
 import org.echno.core.designsystem.component.OutlineButton
 import org.echno.core.designsystem.component.PrimaryButton
 import org.echno.core.designsystem.component.TabletButtonHeight
-import org.echno.core.designsystem.theme.Bricolage
+import org.echno.core.designsystem.theme.Atkinson
 import org.echno.core.designsystem.theme.EchnoTheme
 import org.echno.core.designsystem.theme.SplashTaglineDark
 import org.echno.core.designsystem.theme.SplashTaglineLight
@@ -218,7 +218,7 @@ private fun BrandMark(tile: Dp) {
         }
         Text(
             stringResource(R.string.splash_logo_description).lowercase(),
-            fontFamily = Bricolage,
+            fontFamily = Atkinson,
             fontWeight = FontWeight.Bold,
             fontSize = if (tile > 48.dp) 28.sp else 24.sp,
             color = MaterialTheme.colorScheme.onBackground

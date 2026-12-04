@@ -7,7 +7,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.echno.R
-import org.echno.core.designsystem.component.SiteTagTone
+import org.echno.core.designsystem.component.TagTone
 import org.echno.feature.project.domain.Project
 import org.echno.feature.project.domain.ProjectStatus
 import org.echno.feature.project.domain.ProjectType
@@ -25,12 +25,12 @@ fun ProjectStatus.labelRes(): Int = when (this) {
     ProjectStatus.Cancelled -> R.string.project_status_cancelled
 }
 
-/** Navy for work under way, amber for work waiting, green for done, plain for projects that ended otherwise. */
-fun ProjectStatus.tone(): SiteTagTone = when (this) {
-    ProjectStatus.Open, ProjectStatus.Approved -> SiteTagTone.Navy
-    ProjectStatus.Upcoming, ProjectStatus.OnHold -> SiteTagTone.Amber
-    ProjectStatus.Completed -> SiteTagTone.Green
-    ProjectStatus.Closed, ProjectStatus.Dropped, ProjectStatus.Cancelled -> SiteTagTone.Neutral
+/** Blue for work under way, amber for work waiting, green for done, plain for projects that ended otherwise. */
+fun ProjectStatus.tone(): TagTone = when (this) {
+    ProjectStatus.Open, ProjectStatus.Approved -> TagTone.Info
+    ProjectStatus.Upcoming, ProjectStatus.OnHold -> TagTone.Warning
+    ProjectStatus.Completed -> TagTone.Success
+    ProjectStatus.Closed, ProjectStatus.Dropped, ProjectStatus.Cancelled -> TagTone.Neutral
 }
 
 @StringRes
@@ -53,10 +53,10 @@ fun TaskStatus.labelRes(): Int = when (this) {
 }
 
 /** The same colours as a project's status. */
-fun TaskStatus.tone(): SiteTagTone = when (this) {
-    TaskStatus.OnGoing -> SiteTagTone.Navy
-    TaskStatus.Upcoming, TaskStatus.OnHold -> SiteTagTone.Amber
-    TaskStatus.Completed -> SiteTagTone.Green
+fun TaskStatus.tone(): TagTone = when (this) {
+    TaskStatus.OnGoing -> TagTone.Info
+    TaskStatus.Upcoming, TaskStatus.OnHold -> TagTone.Warning
+    TaskStatus.Completed -> TagTone.Success
 }
 
 /** "Mixed Use · Chennai, Tamil Nadu", leaving out what isn't known; null when nothing is. */

@@ -80,7 +80,7 @@ fun JoinOrganizationContent(
             PageHeader(
                 title = stringResource(R.string.join_title),
                 backLabel = stringResource(if (wide) R.string.action_cancel else R.string.action_back),
-                backIcon = painterResource(if (wide) R.drawable.ic_close else R.drawable.ic_chevron_back),
+                backIcon = painterResource(if (wide) R.drawable.ic_close else R.drawable.ic_arrow_back),
                 onBack = onBack,
                 compact = !wide
             )
