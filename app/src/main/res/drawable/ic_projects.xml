@@ -1,27 +1,24 @@
-<!-- A tower crane: the Projects section of the navigation bar.
-     Stroke icon drawn on a 24-unit grid like the Dusk Blueprint designs; Compose's Icon tints it. -->
+<!-- Stacked layers: the Projects section of the navigation bar.
+     Stroke icon drawn on a 24-unit grid; Compose's Icon tints it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Base and mast -->
     <path
-        android:pathData="M4,21h8M8,21V3"
+        android:pathData="M12,3l9,5 -9,5 -9,-5z"
         android:strokeWidth="2"
         android:strokeColor="#FF000000"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
-    <!-- Jib, with its ties to the top of the mast -->
     <path
-        android:pathData="M3,7h18M8,3l-5,4M8,3l13,4"
+        android:pathData="M3,12.5l9,5 9,-5"
         android:strokeWidth="2"
         android:strokeColor="#FF000000"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
-    <!-- Cable and load -->
     <path
-        android:pathData="M17,7v4M15,11h4v3h-4z"
+        android:pathData="M3,17l9,5 9,-5"
         android:strokeWidth="2"
         android:strokeColor="#FF000000"
         android:strokeLineCap="round"

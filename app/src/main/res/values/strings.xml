@@ -98,13 +98,19 @@
     <!-- Main sections: the navigation bar and their screens -->
     <string name="nav_home">Home</string>
     <string name="nav_projects">Projects</string>
-    <string name="nav_tasks">Tasks</string>
-    <string name="nav_inspections">Inspections</string>
-    <string name="nav_more">More</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_notifications">Notifications</string>
+    <string name="nav_menu">Menu</string>
     <string name="coming_soon_title">Coming soon</string>
     <string name="home_coming_soon">A summary of your projects, tasks and inspections will appear here.</string>
-    <string name="tasks_coming_soon">Tasks assigned to you will appear here.</string>
-    <string name="inspections_coming_soon">Site inspections will appear here.</string>
+    <string name="scan_coming_soon">Scanning on site will be available here in a later update.</string>
+    <string name="notifications_coming_soon">Updates from your projects will appear here.</string>
+
+    <!-- Menu -->
+    <string name="menu_section_account">Account</string>
+    <string name="menu_profile_description">Your details, contact and work</string>
+    <string name="menu_switch_organization_description">Work in another of your organizations</string>
+    <string name="menu_sign_out_description">Sign out of Echno on this device</string>
 
     <!-- Projects -->
     <string name="projects_title">Projects</string>

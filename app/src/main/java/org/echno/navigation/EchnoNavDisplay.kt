@@ -30,7 +30,7 @@ import org.echno.core.ui.currentLayoutWidth
 import org.echno.feature.auth.ui.register.RegisterScreen
 import org.echno.feature.auth.ui.welcome.WelcomeNotice
 import org.echno.feature.auth.ui.welcome.WelcomeScreen
-import org.echno.feature.more.ui.MoreScreen
+import org.echno.feature.menu.ui.MenuScreen
 import org.echno.feature.organization.ui.OrganizationPickerScreen
 import org.echno.feature.organization.ui.join.JoinOrganizationScreen
 import org.echno.feature.profile.ui.ProfileScreen
@@ -133,20 +133,24 @@ fun EchnoNavDisplay(
                     // Once the code is redeemed the organization is selected, and the session change replaces the stack with Home.
                     entry<JoinOrganization> { JoinOrganizationScreen(onBack = { backStack.removeLastOrNull() }) }
 
-                    // The main sections. Home, Tasks and Inspections are stand-ins until their features are built.
+                    // The main sections. Home, Scan and Notifications are stand-ins until their features are built.
                     entry<Home> {
-                        ComingSoonScreen(stringResource(R.string.nav_home), stringResource(R.string.home_coming_soon))
+                        ComingSoonScreen(stringResource(R.string.nav_home), stringResource(R.string.home_coming_soon), account)
                     }
                     entry<ProjectList> {
                         ProjectListScreen(account = account, onOpenProject = { id -> backStack.add(ProjectDetail(id)) })
                     }
-                    entry<TaskList> {
-                        ComingSoonScreen(stringResource(R.string.nav_tasks), stringResource(R.string.tasks_coming_soon))
+                    entry<Scan> {
+                        ComingSoonScreen(stringResource(R.string.nav_scan), stringResource(R.string.scan_coming_soon), account)
                     }
-                    entry<InspectionList> {
-                        ComingSoonScreen(stringResource(R.string.nav_inspections), stringResource(R.string.inspections_coming_soon))
+                    entry<NotificationList> {
+                        ComingSoonScreen(
+                            stringResource(R.string.nav_notifications),
+                            stringResource(R.string.notifications_coming_soon),
+                            account
+                        )
                     }
-                    entry<More> { MoreScreen(account = account) }
+                    entry<Menu> { MenuScreen(account = account) }
 
                     entry<ProjectDetail> { route ->
                         ProjectDetailScreen(projectId = route.projectId, onBack = { backStack.removeLastOrNull() })
