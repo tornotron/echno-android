@@ -1,5 +1,5 @@
-<!-- A back chevron. autoMirrored flips it for right-to-left languages.
-     Stroke icon drawn on a 24-unit grid like the Dusk Blueprint designs; Compose's Icon tints it. -->
+<!-- A forward chevron at the end of a row that opens something. autoMirrored flips it for right-to-left languages.
+     Stroke icon drawn on a 24-unit grid; Compose's Icon tints it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -7,7 +7,7 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M15,5l-7,7 7,7"
+        android:pathData="M9,5l7,7 -7,7"
         android:strokeWidth="2"
         android:strokeColor="#FF000000"
         android:strokeLineCap="round"
