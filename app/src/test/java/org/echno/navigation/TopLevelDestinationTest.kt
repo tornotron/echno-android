@@ -19,14 +19,14 @@ class TopLevelDestinationTest {
     fun `switching sections replaces the one on top of Home`() {
         val backStack = mutableListOf<NavKey>(Home, ProjectList)
 
-        backStack.showTopLevel(TopLevelDestination.Inspections)
+        backStack.showTopLevel(TopLevelDestination.Notifications)
 
-        assertEquals(listOf(Home, InspectionList), backStack)
+        assertEquals(listOf(Home, NotificationList), backStack)
     }
 
     @Test
     fun `choosing Home leaves only Home`() {
-        val backStack = mutableListOf<NavKey>(Home, TaskList)
+        val backStack = mutableListOf<NavKey>(Home, Scan)
 
         backStack.showTopLevel(TopLevelDestination.Home)
 
@@ -35,29 +35,29 @@ class TopLevelDestinationTest {
 
     @Test
     fun `choosing the section in view keeps the stack as it is`() {
-        val backStack = mutableListOf<NavKey>(Home, More)
+        val backStack = mutableListOf<NavKey>(Home, Menu)
 
-        backStack.showTopLevel(TopLevelDestination.More)
+        backStack.showTopLevel(TopLevelDestination.Menu)
 
-        assertEquals(listOf(Home, More), backStack)
+        assertEquals(listOf(Home, Menu), backStack)
     }
 
     @Test
     fun `screens opened from a section are closed when switching`() {
         val backStack = mutableListOf<NavKey>(Home, ProjectList, ProjectDetail(42))
 
-        backStack.showTopLevel(TopLevelDestination.Tasks)
+        backStack.showTopLevel(TopLevelDestination.Scan)
 
-        assertEquals(listOf(Home, TaskList), backStack)
+        assertEquals(listOf(Home, Scan), backStack)
     }
 
     @Test
     fun `Home is put back at the bottom when it is missing`() {
         val backStack = mutableListOf<NavKey>(ProjectList)
 
-        backStack.showTopLevel(TopLevelDestination.More)
+        backStack.showTopLevel(TopLevelDestination.Menu)
 
-        assertEquals(listOf(Home, More), backStack)
+        assertEquals(listOf(Home, Menu), backStack)
     }
 
     @Test
@@ -66,5 +66,11 @@ class TopLevelDestinationTest {
         assertNull(TopLevelDestination.of(ProjectDetail(42)))
         assertNull(TopLevelDestination.of(Profile))
         assertNull(TopLevelDestination.of(null))
+    }
+
+    @Test
+    fun `Scan is the one raised section, in the middle of the bar`() {
+        assertEquals(listOf(TopLevelDestination.Scan), TopLevelDestination.entries.filter { it.raised })
+        assertEquals(TopLevelDestination.entries.size / 2, TopLevelDestination.Scan.ordinal)
     }
 }
