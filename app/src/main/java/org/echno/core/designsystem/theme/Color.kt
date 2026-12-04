@@ -2,48 +2,53 @@ package org.echno.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 
-// "Dusk Blueprint": the navy of the echno mark and the amber of the splash's sunset, on warm
-// drawing paper. Amber is a fill with navy text on it, never thin amber text on paper (it fails
-// contrast); AmberText is the darker shade for when amber has to be text.
+// "Clear Site": navy ink and actions on a cool, near-white ground, with white cards set off by a
+// hairline. Amber marks progress and the section in view, never a button or thin text on white (it
+// fails contrast); AmberText is the darker shade for when amber has to be text. Status colours
+// (green, amber, red, blue) each come with a pale tint for the pill or tile behind them.
 
-// Brand colours, sampled from the echno logo artwork.
+// Brand colour, sampled from the echno logo artwork.
 val EchnoNavy = Color(0xFF183867)
-val DuskAmber = Color(0xFFE8A33D)
+val DuskAmber = Color(0xFFE3A23F)
 
 // Light
-val DrawingPaper = Color(0xFFF5F2EC)
-val SiteInk = Color(0xFF142339)
-val InkMuted = Color(0xFF4B5566)
-val PaperCard = Color(0xFFFFFFFF)
-val PaperTrack = Color(0xFFECE7DE)
-val PaperRule = Color(0xFFD9D2C5)
-val FieldOutline = Color(0xFFC9C1B3)
-val NavyTint = Color(0xFFE9EEF6)
-val AmberTint = Color(0xFFFBEBD2)
+val ActionNavy = Color(0xFF13294B)
+val SiteGround = Color(0xFFF5F7FB)
+val SiteInk = Color(0xFF0F1D33)
+val InkMuted = Color(0xFF56647B)
+val CardWhite = Color(0xFFFFFFFF)
+val CardTrack = Color(0xFFEDF1F7)
+val CardRule = Color(0xFFE3E8F0)
+val FieldOutline = Color(0xFFC6CFDC)
+val NavyTint = Color(0xFFE6EEFA)
+val AmberTint = Color(0xFFFDF1DD)
 val AmberText = Color(0xFF8A5300)
-val SiteGreen = Color(0xFF1F6E5C)
-val SiteRed = Color(0xFFB3261E)
-val HeaderChip = Color(0xFF22477D)
-val HeaderOutline = Color(0xFF3D5A88)
-val OnHeaderMuted = Color(0xFFC9D3E3)
+val SiteGreen = Color(0xFF15803D)
+val GreenTint = Color(0xFFE5F5EA)
+val SiteRed = Color(0xFFC62B1F)
+val RedTint = Color(0xFFFDEBE9)
+val SiteBlue = Color(0xFF2160D8)
+val BlueTint = Color(0xFFE7EFFD)
 
-// Dark ("night sky")
-val NightSky = Color(0xFF0E1A2B)
-val NightSurface = Color(0xFF16253A)
-val NightTrack = Color(0xFF1C2D45)
-val NightRule = Color(0xFF26364D)
-val NightOutline = Color(0xFF34465F)
-val NightInk = Color(0xFFEEF1F5)
-val NightInkMuted = Color(0xFFA9B4C3)
-val NightNavy = Color(0xFF142C52)
-val NightHeaderChip = Color(0xFF1E3D6B)
-val NightNavyTint = Color(0xFF22385A)
-val NightOnNavyTint = Color(0xFFC9D8F2)
-val NightLink = Color(0xFF9DB6E0)
+// Dark
+val NightGround = Color(0xFF0B1424)
+val NightCard = Color(0xFF121E31)
+val NightTrack = Color(0xFF1A2940)
+val NightRule = Color(0xFF233349)
+val NightOutline = Color(0xFF3A4C66)
+val NightInk = Color(0xFFEEF2F8)
+val NightInkMuted = Color(0xFFA6B2C5)
+val NightAction = Color(0xFFB7CBF0)
+val NightNavyTint = Color(0xFF203659)
+val NightOnNavyTint = Color(0xFFD5E2F8)
 val NightAmber = Color(0xFFF0AE4C)
-val NightAmberTint = Color(0xFF3D2C12)
-val NightGreen = Color(0xFF6CC3A8)
+val NightAmberTint = Color(0xFF3B2B12)
+val NightGreen = Color(0xFF72D19B)
+val NightGreenTint = Color(0xFF15301F)
 val NightRed = Color(0xFFFFB4AB)
+val NightRedTint = Color(0xFF3D1B18)
+val NightBlue = Color(0xFFA3BFFA)
+val NightBlueTint = Color(0xFF1B2C4E)
 
 // Splash tagline: navy on the light artwork; on the dark artwork a lighter grey than the
 // logo so the small text stays readable.

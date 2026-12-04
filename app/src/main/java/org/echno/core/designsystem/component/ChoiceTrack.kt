@@ -1,5 +1,6 @@
 package org.echno.core.designsystem.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -23,8 +24,8 @@ import androidx.compose.ui.unit.dp
 import org.echno.core.designsystem.theme.EchnoTheme
 
 /**
- * Pick one of a few short options ("Male · Female · Other") on a sunken track; the chosen one is
- * a raised white pill. TalkBack reads it as a group of radio buttons.
+ * Pick one of a few short options ("Male · Female · Other") in a white, outlined track; the chosen
+ * one is filled pale blue with navy text. TalkBack reads it as a group of radio buttons.
  */
 @Composable
 fun <T> ChoiceTrack(
@@ -35,7 +36,12 @@ fun <T> ChoiceTrack(
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
-    Surface(modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceVariant) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    ) {
         Row(
             modifier = Modifier.padding(4.dp).selectableGroup().alpha(if (enabled) 1f else 0.6f),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -49,9 +55,9 @@ fun <T> ChoiceTrack(
                         .heightIn(min = 44.dp)
                         .selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton, onClick = { onSelect(option) }),
                     shape = MaterialTheme.shapes.extraSmall,
-                    color = if (isSelected) MaterialTheme.colorScheme.surfaceContainerLowest else Color.Transparent,
-                    contentColor = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                    shadowElevation = if (isSelected) 1.dp else 0.dp
+                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                    contentColor =
+                    if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                 ) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp)) {
                         Text(
@@ -66,7 +72,7 @@ fun <T> ChoiceTrack(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFF5F2EC)
+@Preview(showBackground = true, backgroundColor = 0xFFF5F7FB)
 @Composable
 private fun ChoiceTrackPreview() {
     EchnoTheme {

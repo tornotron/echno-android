@@ -33,7 +33,7 @@ import org.echno.R
 import org.echno.core.designsystem.theme.EchnoTheme
 
 // Full-screen placeholders shared by every list/detail screen, so loading, empty and
-// error states look the same across features. Each sits in a white card on the paper ground,
+// error states look the same across features. Each sits in a white card on the grey ground,
 // no wider than a phone so it stays compact on tablets.
 
 @Composable
@@ -105,7 +105,8 @@ private fun StateCard(
         Surface(
             modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surfaceContainerLowest
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+            border = cardBorder()
         ) {
             Column(
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp),
@@ -117,7 +118,7 @@ private fun StateCard(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFF5F2EC)
+@Preview(showBackground = true, backgroundColor = 0xFFF5F7FB)
 @Composable
 private fun EmptyStatePreview() {
     EchnoTheme {
@@ -125,7 +126,7 @@ private fun EmptyStatePreview() {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFF5F2EC)
+@Preview(showBackground = true, backgroundColor = 0xFFF5F7FB)
 @Composable
 private fun ErrorStatePreview() {
     EchnoTheme {
