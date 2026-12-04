@@ -29,6 +29,32 @@ data object OrganizationPicker : NavKey
 @Serializable
 data object JoinOrganization : NavKey
 
-/** The signed-in user's profile: the first screen once signed in and working in an organization. */
+// The main sections, one per item in the navigation bar (TopLevelDestination).
+
+/** The first screen once signed in and working in an organization. */
+@Serializable
+data object Home : NavKey
+
+/** The organization's projects. */
+@Serializable
+data object ProjectList : NavKey
+
+/** The user's tasks. */
+@Serializable
+data object TaskList : NavKey
+
+/** Site inspections. */
+@Serializable
+data object InspectionList : NavKey
+
+/** The account: the profile, switching organization, signing out. */
+@Serializable
+data object More : NavKey
+
+/** One project's details, opened by tapping it in the list. */
+@Serializable
+data class ProjectDetail(val projectId: Long) : NavKey
+
+/** The signed-in user's profile, opened from the Account menu. */
 @Serializable
 data object Profile : NavKey
