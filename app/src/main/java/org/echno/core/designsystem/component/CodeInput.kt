@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.echno.core.designsystem.theme.EchnoTheme
 
 /**
@@ -117,7 +118,8 @@ private fun DigitBox(digit: Char?, active: Boolean, showCaret: Boolean, isError:
     ) {
         Box(contentAlignment = Alignment.Center) {
             if (digit != null) {
-                Text(digit.toString(), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+                // Atkinson rather than the serif headline: its digits are the ones built to be told apart.
+                Text(digit.toString(), style = MaterialTheme.typography.titleLarge, fontSize = 28.sp, textAlign = TextAlign.Center)
             } else if (showCaret) {
                 Box(Modifier.width(2.dp).height(28.dp).background(colors.primary))
             }
@@ -125,7 +127,7 @@ private fun DigitBox(digit: Char?, active: Boolean, showCaret: Boolean, isError:
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFF5F2EC)
+@Preview(showBackground = true, backgroundColor = 0xFFF5F7FB)
 @Composable
 private fun CodeInputPreview() {
     EchnoTheme {

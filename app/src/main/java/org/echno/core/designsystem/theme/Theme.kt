@@ -11,43 +11,49 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// How the Material roles map onto the brand: primary = navy (links, secondary buttons),
-// secondary = amber (the one main action per screen), tertiary = green (done, on track),
-// surface = paper, surfaceContainerLowest = the white cards on it.
+// How the Material roles map onto the brand: primary = navy (the main action, the selected chip,
+// links), primaryContainer = the pale blue behind icons and quieter actions, secondary = amber
+// (progress, the section in view), tertiary = green (done), surface = the cool ground,
+// surfaceContainerLowest = the white cards on it, surfaceVariant = the grey track (search fields,
+// unselected chips, the empty part of a bar).
 
 private val LightColorScheme =
     lightColorScheme(
-        primary = EchnoNavy,
+        primary = ActionNavy,
         onPrimary = Color.White,
         primaryContainer = NavyTint,
-        onPrimaryContainer = EchnoNavy,
+        onPrimaryContainer = ActionNavy,
         secondary = DuskAmber,
         onSecondary = SiteInk,
         secondaryContainer = AmberTint,
         onSecondaryContainer = AmberText,
         tertiary = SiteGreen,
         onTertiary = Color.White,
-        background = DrawingPaper,
+        tertiaryContainer = GreenTint,
+        onTertiaryContainer = SiteGreen,
+        background = SiteGround,
         onBackground = SiteInk,
-        surface = DrawingPaper,
+        surface = SiteGround,
         onSurface = SiteInk,
-        surfaceVariant = PaperTrack,
+        surfaceVariant = CardTrack,
         onSurfaceVariant = InkMuted,
-        surfaceContainerLowest = PaperCard,
-        surfaceContainerLow = PaperCard,
-        surfaceContainer = PaperCard,
-        surfaceContainerHigh = PaperCard,
-        surfaceContainerHighest = PaperTrack,
+        surfaceContainerLowest = CardWhite,
+        surfaceContainerLow = CardWhite,
+        surfaceContainer = CardWhite,
+        surfaceContainerHigh = CardWhite,
+        surfaceContainerHighest = CardTrack,
         outline = FieldOutline,
-        outlineVariant = PaperRule,
+        outlineVariant = CardRule,
         error = SiteRed,
-        onError = Color.White
+        onError = Color.White,
+        errorContainer = RedTint,
+        onErrorContainer = SiteRed
     )
 
 private val DarkColorScheme =
     darkColorScheme(
-        primary = NightLink,
-        onPrimary = NightSky,
+        primary = NightAction,
+        onPrimary = NightGround,
         primaryContainer = NightNavyTint,
         onPrimaryContainer = NightOnNavyTint,
         secondary = NightAmber,
@@ -55,74 +61,87 @@ private val DarkColorScheme =
         secondaryContainer = NightAmberTint,
         onSecondaryContainer = NightAmber,
         tertiary = NightGreen,
-        onTertiary = NightSky,
-        background = NightSky,
+        onTertiary = NightGround,
+        tertiaryContainer = NightGreenTint,
+        onTertiaryContainer = NightGreen,
+        background = NightGround,
         onBackground = NightInk,
-        surface = NightSky,
+        surface = NightGround,
         onSurface = NightInk,
         surfaceVariant = NightTrack,
         onSurfaceVariant = NightInkMuted,
-        surfaceContainerLowest = NightSurface,
-        surfaceContainerLow = NightSurface,
-        surfaceContainer = NightSurface,
+        surfaceContainerLowest = NightCard,
+        surfaceContainerLow = NightCard,
+        surfaceContainer = NightCard,
         surfaceContainerHigh = NightTrack,
         surfaceContainerHighest = NightTrack,
         outline = NightOutline,
         outlineVariant = NightRule,
         error = NightRed,
-        onError = NightSky
+        onError = NightGround,
+        errorContainer = NightRedTint,
+        onErrorContainer = NightRed
     )
 
 /**
- * Brand colours Material has no role for: the navy header band at the top of main screens and
- * what sits on it, the low sun, amber used as text, the hairline between rows in a card, and
- * the initials disc on the header.
+ * Colours Material has no role for: the logo, amber used as text, the hairline between rows in a
+ * card, the initials disc, and the status colours, each a strong colour (a dot, an icon) with a
+ * pale tint to sit on.
  */
 @Immutable
 data class EchnoColors(
-    val header: Color,
-    val onHeader: Color,
-    val onHeaderMuted: Color,
-    val headerChip: Color,
-    val headerOutline: Color,
-    val sun: Color,
+    val brand: Color,
     val amberText: Color,
     val cardRule: Color,
     val avatar: Color,
-    val onAvatar: Color
+    val onAvatar: Color,
+    val success: Color,
+    val successContainer: Color,
+    val warning: Color,
+    val warningContainer: Color,
+    val danger: Color,
+    val dangerContainer: Color,
+    val info: Color,
+    val infoContainer: Color
 )
 
 private val LightEchnoColors =
     EchnoColors(
-        header = EchnoNavy,
-        onHeader = Color.White,
-        onHeaderMuted = OnHeaderMuted,
-        headerChip = HeaderChip,
-        headerOutline = HeaderOutline,
-        sun = DuskAmber,
+        brand = EchnoNavy,
         amberText = AmberText,
-        cardRule = PaperTrack,
-        avatar = DrawingPaper,
-        onAvatar = EchnoNavy
+        cardRule = CardTrack,
+        avatar = NavyTint,
+        onAvatar = ActionNavy,
+        success = SiteGreen,
+        successContainer = GreenTint,
+        warning = DuskAmber,
+        warningContainer = AmberTint,
+        danger = SiteRed,
+        dangerContainer = RedTint,
+        info = SiteBlue,
+        infoContainer = BlueTint
     )
 
 private val DarkEchnoColors =
     EchnoColors(
-        header = NightNavy,
-        onHeader = Color.White,
-        onHeaderMuted = OnHeaderMuted,
-        headerChip = NightHeaderChip,
-        headerOutline = HeaderOutline,
-        sun = NightAmber,
+        brand = NightInk,
         amberText = NightAmber,
         cardRule = NightRule,
-        avatar = NightInk,
-        onAvatar = EchnoNavy
+        avatar = NightNavyTint,
+        onAvatar = NightOnNavyTint,
+        success = NightGreen,
+        successContainer = NightGreenTint,
+        warning = NightAmber,
+        warningContainer = NightAmberTint,
+        danger = NightRed,
+        dangerContainer = NightRedTint,
+        info = NightBlue,
+        infoContainer = NightBlueTint
     )
 
 private val LocalEchnoColors = staticCompositionLocalOf { LightEchnoColors }
 
-/** Read the brand colours as `EchnoTheme.colors.header`, next to `MaterialTheme.colorScheme`. */
+/** Read the brand colours as `EchnoTheme.colors.success`, next to `MaterialTheme.colorScheme`. */
 object EchnoTheme {
     val colors: EchnoColors
         @Composable
@@ -132,7 +151,8 @@ object EchnoTheme {
 
 /**
  * The app theme. Android 12+'s wallpaper-based dynamic colour is deliberately not used: the
- * brand colours carry meaning (amber = the main action), which a wallpaper palette would lose.
+ * brand colours carry meaning (navy = the main action, amber = progress), which a wallpaper
+ * palette would lose.
  */
 @Composable
 fun EchnoTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {

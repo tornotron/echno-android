@@ -31,9 +31,9 @@ import androidx.compose.ui.unit.dp
 import org.echno.core.designsystem.theme.EchnoTheme
 
 // Buttons are 56dp tall (60dp on tablets, via `height`) with a word on every one.
-// - PrimaryButton: amber, the one main action on a screen ("Sign In", "Create Account").
-// - FilledButton: navy, a strong action that isn't the main one ("Try Again").
-// - OutlineButton: navy outline, the alternative ("Create Account" beside "Sign In").
+// - PrimaryButton: navy, the one main action on a screen ("Sign In", "Create Account").
+// - FilledButton: pale blue with navy text, a strong action that isn't the main one ("Try Again").
+// - OutlineButton: white with a grey hairline and navy text, the alternative ("Create Account" beside "Sign In").
 
 val ButtonHeight = 56.dp
 val TabletButtonHeight = 60.dp
@@ -54,8 +54,8 @@ fun PrimaryButton(
         shape = MaterialTheme.shapes.medium,
         colors =
         ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.secondary,
-            contentColor = MaterialTheme.colorScheme.onSecondary
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary
         ),
         contentPadding = ContentPadding
     ) { ButtonContent(text, loading) }
@@ -69,8 +69,8 @@ fun FilledButton(
     enabled: Boolean = true,
     loading: Boolean = false,
     height: Dp = ButtonHeight,
-    containerColor: Color = MaterialTheme.colorScheme.primary,
-    contentColor: Color = MaterialTheme.colorScheme.onPrimary,
+    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     icon: Painter? = null
 ) {
     Button(
@@ -83,7 +83,7 @@ fun FilledButton(
     ) { ButtonContent(text, loading, icon) }
 }
 
-/** [contentColor] also colours the outline, so the button can sit on the navy header as well as on paper. */
+/** [borderColor] is the grey hairline by default; pass [contentColor] for both when it sits on artwork. */
 @Composable
 fun OutlineButton(
     text: String,
@@ -92,7 +92,7 @@ fun OutlineButton(
     enabled: Boolean = true,
     height: Dp = ButtonHeight,
     contentColor: Color = MaterialTheme.colorScheme.primary,
-    borderColor: Color = contentColor,
+    borderColor: Color = MaterialTheme.colorScheme.outline,
     icon: Painter? = null
 ) {
     OutlinedButton(
@@ -100,8 +100,12 @@ fun OutlineButton(
         modifier = modifier.heightIn(min = height),
         enabled = enabled,
         shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.5.dp, if (enabled) borderColor else borderColor.copy(alpha = 0.38f)),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = contentColor),
+        border = BorderStroke(1.dp, if (enabled) borderColor else borderColor.copy(alpha = 0.38f)),
+        colors =
+        ButtonDefaults.outlinedButtonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            contentColor = contentColor
+        ),
         contentPadding = ContentPadding
     ) { ButtonContent(text, loading = false, icon) }
 }
