@@ -1,5 +1,6 @@
 package org.echno.core.designsystem.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -20,43 +21,33 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.intl.Locale
-import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.echno.core.designsystem.theme.EchnoTheme
-import org.echno.core.designsystem.theme.SectionNumberTextStyle
-import org.echno.core.designsystem.theme.SectionTitleTextStyle
 
-/**
- * "01 CONTACT": a section title numbered like the sheets of a drawing, over a hairline rule.
- * TalkBack reads it as a heading, without the number.
- */
+/** A section's title above its card ("Contact", "Team"), in bold. TalkBack reads it as a heading. */
 @Composable
-fun SectionHeader(number: Int, title: String, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.padding(bottom = 8.dp).semantics(mergeDescendants = true) {
-                heading()
-                contentDescription = title
-            },
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.Bottom
-        ) {
-            Text("%02d".format(number), style = SectionNumberTextStyle, color = EchnoTheme.colors.amberText)
-            Text(title.toUpperCase(Locale.current), style = SectionTitleTextStyle, color = MaterialTheme.colorScheme.onSurface)
-        }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    }
+fun SectionHeader(title: String, modifier: Modifier = Modifier) {
+    Text(
+        title,
+        modifier = modifier.fillMaxWidth().semantics { heading() },
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface
+    )
 }
 
-/** A white card on the paper ground. Rows inside it are separated by [DetailRow]'s rule. */
+/** The hairline around every card, setting the white of the card off from the grey ground. */
+@Composable
+fun cardBorder(): BorderStroke = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+
+/** A white card on the grey ground. Rows inside it are separated by [DetailRow]'s rule. */
 @Composable
 fun DetailCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLowest
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = cardBorder()
     ) {
         Column(Modifier.padding(horizontal = 16.dp), content = content)
     }
@@ -113,12 +104,12 @@ fun RowActionButton(text: String, description: String, onClick: () -> Unit) {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFF5F2EC)
+@Preview(showBackground = true, backgroundColor = 0xFFF5F7FB)
 @Composable
 private fun SectionPreview() {
     EchnoTheme {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            SectionHeader(1, "Contact")
+            SectionHeader("Contact")
             DetailCard {
                 DetailRow("Phone", "+91 98470 12345", showRule = true) {
                     RowActionButton("Call", "Call +91 98470 12345", onClick = {})

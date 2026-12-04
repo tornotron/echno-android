@@ -89,7 +89,7 @@ fun formFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = MaterialTheme.colorScheme.primary
 )
 
-@Preview(showBackground = true, backgroundColor = 0xFFF5F2EC)
+@Preview(showBackground = true, backgroundColor = 0xFFF5F7FB)
 @Composable
 private fun FormFieldPreview() {
     EchnoTheme {
