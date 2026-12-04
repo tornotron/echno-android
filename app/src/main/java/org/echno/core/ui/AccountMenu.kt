@@ -1,20 +1,28 @@
 package org.echno.core.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import org.echno.R
-import org.echno.core.designsystem.component.HeaderPillButton
+import org.echno.core.designsystem.theme.EchnoTheme
 
 /**
  * What a signed-in screen can do with the account. Screens don't know about sessions: navigation
@@ -33,12 +41,23 @@ data class AccountActions(
     }
 }
 
-/** The labelled "Account" pill on a header, opening the account menu. */
+/** The round avatar at the end of a header, opening the account menu. TalkBack reads it as "Account". */
 @Composable
 fun AccountMenu(actions: AccountActions) {
     var expanded by remember { mutableStateOf(false) }
+    val label = stringResource(R.string.account_menu)
     Box {
-        HeaderPillButton(stringResource(R.string.account_menu), painterResource(R.drawable.ic_account), onClick = { expanded = true })
+        Surface(
+            onClick = { expanded = true },
+            modifier = Modifier.size(48.dp).semantics { contentDescription = label },
+            shape = CircleShape,
+            color = EchnoTheme.colors.avatar,
+            contentColor = EchnoTheme.colors.onAvatar
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.ic_account), contentDescription = null, modifier = Modifier.size(24.dp))
+            }
+        }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             actions.onOpenProfile?.let { onOpenProfile ->
                 DropdownMenuItem(

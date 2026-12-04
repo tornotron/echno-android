@@ -116,6 +116,8 @@
     <string name="projects_refresh_error">Couldn\'t refresh the projects. %1$s</string>
     <string name="action_refresh">Refresh</string>
     <string name="projects_progress">%1$d%% Complete</string>
+    <string name="projects_progress_value">%1$d%%</string>
+    <string name="projects_progress_label">Complete</string>
     <string name="projects_dates">%1$s – %2$s</string>
     <string name="projects_dates_from">From %1$s</string>
     <string name="projects_dates_until">Until %1$s</string>

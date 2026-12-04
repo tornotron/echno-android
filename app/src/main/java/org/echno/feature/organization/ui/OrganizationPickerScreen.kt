@@ -27,8 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -37,11 +35,12 @@ import org.echno.R
 import org.echno.core.designsystem.component.EmptyState
 import org.echno.core.designsystem.component.ErrorState
 import org.echno.core.designsystem.component.HeaderPillButton
-import org.echno.core.designsystem.component.HorizonHeader
 import org.echno.core.designsystem.component.LoadingState
 import org.echno.core.designsystem.component.OutlineButton
 import org.echno.core.designsystem.component.PrimaryButton
-import org.echno.core.designsystem.component.SiteTag
+import org.echno.core.designsystem.component.ScreenHeader
+import org.echno.core.designsystem.component.Tag
+import org.echno.core.designsystem.component.cardBorder
 import org.echno.core.designsystem.theme.EchnoTheme
 import org.echno.core.network.AppError
 import org.echno.core.ui.LayoutWidth
@@ -83,16 +82,12 @@ fun OrganizationPickerContent(
 ) {
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column {
-            HorizonHeader {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(R.string.organization_picker_title),
-                        modifier = Modifier.weight(1f).semantics { heading() },
-                        style = MaterialTheme.typography.headlineSmall
-                    )
+            ScreenHeader(
+                stringResource(R.string.organization_picker_title),
+                actions = {
                     HeaderPillButton(stringResource(R.string.action_sign_out), painterResource(R.drawable.ic_sign_out), onClick = onSignOut)
                 }
-            }
+            )
             Box(Modifier.weight(1f)) {
                 when (uiState) {
                     OrganizationPickerUiState.Loading -> LoadingState()
@@ -149,7 +144,8 @@ private fun OrganizationCard(organization: Organization, onClick: () -> Unit) {
         enabled = organization.isActive,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLowest
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = cardBorder()
     ) {
         Row(
             modifier =
@@ -162,7 +158,7 @@ private fun OrganizationCard(organization: Organization, onClick: () -> Unit) {
         ) {
             Surface(
                 modifier = Modifier.size(44.dp),
-                shape = MaterialTheme.shapes.small,
+                shape = MaterialTheme.shapes.extraSmall,
                 color = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             ) {
@@ -176,7 +172,7 @@ private fun OrganizationCard(organization: Organization, onClick: () -> Unit) {
                     Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            if (!organization.isActive) SiteTag(stringResource(R.string.organization_inactive))
+            if (!organization.isActive) Tag(stringResource(R.string.organization_inactive))
         }
     }
 }
@@ -190,7 +186,7 @@ private fun NoOrganization(onJoinOrganization: () -> Unit, onSignOut: () -> Unit
         modifier = Modifier.navigationBarsPadding()
     ) {
         Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            // Joining is the way out of here, so it's the screen's one amber action.
+            // Joining is the way out of here, so it's the screen's one navy main action.
             PrimaryButton(
                 stringResource(R.string.action_join_organization),
                 onClick = onJoinOrganization,
