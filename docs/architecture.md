@@ -123,33 +123,38 @@ Back can never return to a screen from the previous session. Other screens are p
 ### Main sections
 
 Once in an organization, the app has five main sections, listed in `TopLevelDestination`: Home,
-Projects, Tasks, Inspections and More (the account: profile, switching organization, signing out).
-While one of them is in view, `EchnoNavigationBar` shows below it, or `EchnoNavigationRail` beside
-it on Expanded windows. A screen opened from a section (a project, the profile) covers the bar and
-has its own way back.
+Projects, Scan, Notifications and Menu (for now the account: profile, switching organization,
+signing out). While one of them is in view, `EchnoNavigationBar` shows below it, or
+`EchnoNavigationRail` beside it on Expanded windows. Scan is `raised`: a round navy button in the
+middle of the bar, or at the top of the rail. A screen opened from a section (a project, the
+profile) covers the bar and has its own way back.
 
 Choosing a section (`showTopLevel`) keeps Home at the bottom and puts that section on top of it,
 so Back from any section returns to Home, and Back from Home leaves the app. The section you leave
 is popped, so it loads afresh when you return.
 
-Home, Tasks and Inspections show `ComingSoonScreen` until their features are built: replace the
-`entry<…>` in `EchnoNavDisplay` with the feature's screen.
+Home, Scan and Notifications show `ComingSoonScreen` until their features are built: replace the
+`entry<…>` in `EchnoNavDisplay` with the feature's screen. New modules (people, materials,
+inspections…) are reached from Menu: add a group and its rows to `MenuScreen`.
 
 ## Design system and screen sizes
 
 Screens are built from the theme and the components in `core/designsystem`, never from raw colours
 or sizes:
 
-- **Colours** are read by role: `MaterialTheme.colorScheme.secondary` is the amber main action,
-  `surfaceContainerLowest` a card. Brand colours Material has no role for (the header band, the sun)
+- **Colours** are read by role: `MaterialTheme.colorScheme.primary` is navy, the main action;
+  `secondary` is amber, for progress and the section in view; `surfaceContainerLowest` is a white
+  card on the cool grey `background`, set off by `cardBorder()`. Colours Material has no role for
+  (the logo, and the status colours with their pale tints: `success`, `warning`, `danger`, `info`)
   are in `EchnoTheme.colors`. Light and dark are both defined, so screens need no dark-mode code.
   Wallpaper-based dynamic colour is not used.
-- **Type** is Bricolage Grotesque for headings and Atkinson Hyperlegible Next for the rest, both
-  bundled under the SIL Open Font License (`assets/licenses/`). Body text is 17sp and nothing is
-  smaller than 14sp.
-- **Components** cover what the designs repeat: `PrimaryButton` (one per screen), `HorizonHeader`,
-  `PageHeader`, `SectionHeader`, `DetailCard`, `SiteTag`, `FormField`, `ChoiceTrack` and the
-  loading, empty and error states.
+- **Type**: page titles (the display and headline styles) are in the system serif, Noto Serif on
+  Android; everything else is Atkinson Hyperlegible Next, bundled under the SIL Open Font License
+  (`assets/licenses/`). Body text is 17sp and nothing is smaller than 14sp.
+- **Components** cover what the designs repeat: `ScreenHeader` (the logo, the account, the serif
+  title and an optional back arrow), `PageHeader` (forms), `PrimaryButton` (one per screen),
+  `SectionHeader`, `DetailCard`, `Tag` (status pills), `ProgressBar`, `FormField`, `ChoiceTrack`
+  and the loading, empty and error states.
 
 A screen picks its layout from the **window width**, not from the device type. `currentLayoutWidth()`
 returns `Compact` (under 600dp), `Medium` (600–840dp) or `Expanded` (840dp and up). Compact and
