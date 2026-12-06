@@ -16,8 +16,11 @@ data class Project(
     val endDate: LocalDate?
 )
 
-/** One page of projects; [isLast] when there are no more to load. */
-data class ProjectPage(val projects: List<Project>, val isLast: Boolean)
+/**
+ * One page of projects; [isLast] when there are no more to load. [totalCount] is how many projects
+ * there are across all pages, or null when it isn't known.
+ */
+data class ProjectPage(val projects: List<Project>, val isLast: Boolean, val totalCount: Long? = null)
 
 /** The backend's project `status`, sent as these exact strings. */
 enum class ProjectStatus(val apiValue: String) {
