@@ -150,7 +150,9 @@ fun EchnoNavDisplay(
                             account
                         )
                     }
-                    entry<Menu> { MenuScreen(account = account) }
+                    entry<Menu> {
+                        MenuScreen(account = account, onOpenProjects = { backStack.showTopLevel(TopLevelDestination.Projects) })
+                    }
 
                     entry<ProjectDetail> { route ->
                         ProjectDetailScreen(projectId = route.projectId, onBack = { backStack.removeLastOrNull() })

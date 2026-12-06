@@ -7,7 +7,11 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.echno.core.designsystem.theme.EchnoTheme
 import org.echno.core.ui.AccountActions
-import org.echno.feature.menu.ui.MenuScreen
+import org.echno.feature.auth.domain.AccountRole
+import org.echno.feature.menu.ui.MenuContent
+import org.echno.feature.menu.ui.MenuUiState
+import org.echno.feature.organization.domain.Organization
+import org.echno.feature.profile.domain.Profile
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -19,51 +23,103 @@ class MenuScreenTest {
     val composeRule = createComposeRule()
 
     private var profileOpens = 0
+    private var projectOpens = 0
     private var switches = 0
     private var signOuts = 0
 
-    private fun show(canSwitchOrganization: Boolean) {
+    private fun show(uiState: MenuUiState = loaded, canSwitchOrganization: Boolean = true) {
         composeRule.setContent {
             EchnoTheme {
-                MenuScreen(
+                MenuContent(
+                    uiState = uiState,
+                    account =
                     AccountActions(
                         canSwitchOrganization = canSwitchOrganization,
                         onSwitchOrganization = { switches++ },
                         onSignOut = { signOuts++ },
                         onOpenProfile = { profileOpens++ }
-                    )
+                    ),
+                    onOpenProjects = { projectOpens++ }
                 )
             }
         }
     }
 
     @Test
-    fun eachRowRunsItsAction() {
-        show(canSwitchOrganization = true)
+    fun cardsShowWhoAndWhere() {
+        show()
 
-        composeRule.onNodeWithText("Profile").performClick()
-        composeRule.onNodeWithText("Switch Organization").performClick()
+        composeRule.onNodeWithText("Asha Menon").assertIsDisplayed()
+        composeRule.onNodeWithText("HR Manager").assertIsDisplayed()
+        composeRule.onNodeWithText("Tornotron Builders").assertIsDisplayed()
+        composeRule.onNodeWithText("2 projects").assertIsDisplayed()
+    }
+
+    @Test
+    fun eachPlaceRunsItsAction() {
+        show()
+
+        composeRule.onNodeWithText("Asha Menon").performClick()
+        composeRule.onNodeWithText("Tornotron Builders").performClick()
+        composeRule.onNodeWithText("Projects").performClick()
         composeRule.onNodeWithText("Sign Out").performClick()
 
         assertEquals(1, profileOpens)
         assertEquals(1, switches)
+        assertEquals(1, projectOpens)
         assertEquals(1, signOuts)
     }
 
     @Test
-    fun rowsSayWhatIsThere() {
-        show(canSwitchOrganization = true)
+    fun beforeTheProfileLoadsTheCardsKeepTheirWays() {
+        show(uiState = MenuUiState())
 
-        composeRule.onNodeWithText("Account").assertIsDisplayed()
-        composeRule.onNodeWithText("Your details, contact and work").assertIsDisplayed()
-        composeRule.onNodeWithText("Sign out of Echno on this device").assertIsDisplayed()
+        composeRule.onNodeWithText("Profile").performClick()
+        composeRule.onNodeWithText("Switch Organization").performClick()
+
+        assertEquals(1, profileOpens)
+        assertEquals(1, switches)
     }
 
     @Test
-    fun switchingIsHiddenWithOnlyOneOrganization() {
+    fun withOneOrganizationItsCardDoesNothing() {
         show(canSwitchOrganization = false)
 
-        composeRule.onNodeWithText("Sign Out").assertIsDisplayed()
+        composeRule.onNodeWithText("Tornotron Builders").performClick()
+
+        assertEquals(0, switches)
         composeRule.onNodeWithText("Switch Organization").assertDoesNotExist()
     }
+
+    @Test
+    fun withOneOrganizationAndNoProfileTheCardIsLeftOut() {
+        show(uiState = MenuUiState(), canSwitchOrganization = false)
+
+        composeRule.onNodeWithText("Profile").assertIsDisplayed()
+        composeRule.onNodeWithText("Switch Organization").assertDoesNotExist()
+    }
+
+    private val loaded =
+        MenuUiState(
+            profile =
+            Profile(
+                id = 42,
+                name = "Asha Menon",
+                email = null,
+                phone = null,
+                role = AccountRole.HrManager,
+                gender = null,
+                dateOfBirth = null,
+                bloodGroup = null,
+                address = null,
+                emergencyContact = null,
+                qualification = null,
+                experienceYears = null,
+                skills = emptyList(),
+                certifications = emptyList(),
+                memberSince = null,
+                organization = Organization(5, "Tornotron Builders", null, isActive = true)
+            ),
+            projectCount = 2
+        )
 }

@@ -69,6 +69,7 @@ class DefaultProjectRepositoryTest {
 
         assertEquals("/api/v1/project?pageNo=1&pageSize=20", server.takeRequest().target)
         assertTrue(page.isLast)
+        assertEquals(21L, page.totalCount)
         assertEquals(
             listOf(
                 Project(

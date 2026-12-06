@@ -107,6 +107,13 @@
     <string name="notifications_coming_soon">Updates from your projects will appear here.</string>
 
     <!-- Menu -->
+    <string name="menu_view_profile">View Profile</string>
+    <plurals name="menu_organization_projects">
+        <item quantity="one">%d project</item>
+        <item quantity="other">%d projects</item>
+    </plurals>
+    <string name="menu_section_workspace">Workspace</string>
+    <string name="menu_projects_description">All projects, status and progress</string>
     <string name="menu_section_account">Account</string>
     <string name="menu_profile_description">Your details, contact and work</string>
     <string name="menu_switch_organization_description">Work in another of your organizations</string>

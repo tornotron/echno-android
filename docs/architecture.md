@@ -123,8 +123,8 @@ Back can never return to a screen from the previous session. Other screens are p
 ### Main sections
 
 Once in an organization, the app has five main sections, listed in `TopLevelDestination`: Home,
-Projects, Scan, Notifications and Menu (for now the account: profile, switching organization,
-signing out). While one of them is in view, `EchnoNavigationBar` shows below it, or
+Projects, Scan, Notifications and Menu (a card for you that opens the profile, one for your
+organization that switches it, then grouped rows: Projects, and Sign Out). While one of them is in view, `EchnoNavigationBar` shows below it, or
 `EchnoNavigationRail` beside it on Expanded windows. Scan is `raised`: a round navy button in the
 middle of the bar, or at the top of the rail. A screen opened from a section (a project, the
 profile) covers the bar and has its own way back.
@@ -135,7 +135,8 @@ is popped, so it loads afresh when you return.
 
 Home, Scan and Notifications show `ComingSoonScreen` until their features are built: replace the
 `entry<…>` in `EchnoNavDisplay` with the feature's screen. New modules (people, materials,
-inspections…) are reached from Menu: add a group and its rows to `MenuScreen`.
+inspections…) are reached from Menu: add a row to its Workspace group in `MenuScreen`, or a new
+group with a `GroupRule` before it. Menu lists only places that exist, never a stand-in.
 
 ## Design system and screen sizes
 
