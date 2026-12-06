@@ -15,14 +15,23 @@ import org.echno.core.designsystem.component.ScreenHeader
 import org.echno.core.designsystem.theme.EchnoTheme
 
 /**
- * A main section that isn't built yet: its header with the [account] menu, and a note on what will
- * appear there. Each use is a stand-in for the section's real screen, to be replaced when the feature lands.
+ * A place that isn't built yet: its header, and a note on what will appear there. A main section
+ * passes its [account] menu; a page opened from the Menu passes [onBack] for a back arrow and its
+ * description as [subtitle]. Each use is a stand-in for the real screen, to be replaced when the
+ * feature lands.
  */
 @Composable
-fun ComingSoonScreen(title: String, message: String, account: AccountActions, modifier: Modifier = Modifier) {
+fun ComingSoonScreen(
+    title: String,
+    message: String,
+    account: AccountActions?,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    onBack: (() -> Unit)? = null
+) {
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column {
-            ScreenHeader(title, actions = { AccountMenu(account) })
+            ScreenHeader(title, subtitle = subtitle, onBack = onBack, actions = { account?.let { AccountMenu(it) } })
             EmptyState(
                 title = stringResource(R.string.coming_soon_title),
                 message = message,
@@ -37,5 +46,19 @@ fun ComingSoonScreen(title: String, message: String, account: AccountActions, mo
 private fun ComingSoonPreview() {
     EchnoTheme {
         ComingSoonScreen(title = "Notifications", message = "Updates from your projects will appear here.", account = AccountActions.None)
+    }
+}
+
+@Preview(showSystemUi = true)
+@Composable
+private fun ComingSoonPagePreview() {
+    EchnoTheme {
+        ComingSoonScreen(
+            title = "Inspections & QA/QC",
+            message = "Inspections & QA/QC will be available in a later update.",
+            account = null,
+            subtitle = "Inspections, NCRs, observations and approvals",
+            onBack = {}
+        )
     }
 }

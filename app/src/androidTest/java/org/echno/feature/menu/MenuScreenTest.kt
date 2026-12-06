@@ -2,13 +2,16 @@ package org.echno.feature.menu
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.echno.core.designsystem.theme.EchnoTheme
 import org.echno.core.ui.AccountActions
 import org.echno.feature.auth.domain.AccountRole
 import org.echno.feature.menu.ui.MenuContent
+import org.echno.feature.menu.ui.MenuFeature
 import org.echno.feature.menu.ui.MenuUiState
 import org.echno.feature.organization.domain.Organization
 import org.echno.feature.profile.domain.Profile
@@ -26,6 +29,7 @@ class MenuScreenTest {
     private var projectOpens = 0
     private var switches = 0
     private var signOuts = 0
+    private val openedFeatures = mutableListOf<MenuFeature>()
 
     private fun show(uiState: MenuUiState = loaded, canSwitchOrganization: Boolean = true) {
         composeRule.setContent {
@@ -39,7 +43,8 @@ class MenuScreenTest {
                         onSignOut = { signOuts++ },
                         onOpenProfile = { profileOpens++ }
                     ),
-                    onOpenProjects = { projectOpens++ }
+                    onOpenProjects = { projectOpens++ },
+                    onOpenFeature = { openedFeatures += it }
                 )
             }
         }
@@ -61,13 +66,37 @@ class MenuScreenTest {
 
         composeRule.onNodeWithText("Asha Menon").performClick()
         composeRule.onNodeWithText("Tornotron Builders").performClick()
-        composeRule.onNodeWithText("Projects").performClick()
-        composeRule.onNodeWithText("Sign Out").performClick()
+        composeRule.onNodeWithText("Projects").performScrollTo().performClick()
+        composeRule.onNodeWithText("Sign Out").performScrollTo().performClick()
 
         assertEquals(1, profileOpens)
         assertEquals(1, switches)
         assertEquals(1, projectOpens)
         assertEquals(1, signOuts)
+    }
+
+    @Test
+    fun placesNotBuiltYetOpenTheirComingSoonPage() {
+        show()
+
+        composeRule.onNodeWithText("Inspections & QA/QC").performScrollTo().performClick()
+        composeRule.onNodeWithText("Offline & Sync").performScrollTo().performClick()
+        composeRule.onNodeWithText("About Echno").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Settings").performClick()
+
+        assertEquals(
+            listOf(MenuFeature.Inspections, MenuFeature.Offline, MenuFeature.About, MenuFeature.Settings),
+            openedFeatures
+        )
+    }
+
+    @Test
+    fun everyGroupIsListed() {
+        show()
+
+        listOf("Workspace", "Reporting", "My Echno", "Settings", "Account").forEach {
+            composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed()
+        }
     }
 
     @Test

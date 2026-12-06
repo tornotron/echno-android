@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -23,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -66,21 +68,28 @@ import org.echno.feature.profile.ui.initials
 fun MenuScreen(
     account: AccountActions,
     onOpenProjects: () -> Unit,
+    onOpenFeature: (MenuFeature) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MenuViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    MenuContent(uiState = uiState, account = account, onOpenProjects = onOpenProjects, modifier = modifier)
+    MenuContent(uiState = uiState, account = account, onOpenProjects = onOpenProjects, onOpenFeature = onOpenFeature, modifier = modifier)
 }
 
 /**
- * The last section of the navigation bar. Under the brand bar, a card for you (opening the profile)
- * and one for your organization (switching it, when there is another); then the places to go,
- * grouped under a label with a rule between groups. Only places that exist are listed: other
- * modules join the Workspace group as their features land.
+ * The last section of the navigation bar. The brand bar with a Settings gear; a card for you (opening
+ * the profile) and one for your organization (switching it, when there is another); then the places
+ * to go, grouped under a label with a rule between groups, and signing out last. Places not built
+ * yet ([MenuFeature]) open a "Coming soon" page through [onOpenFeature].
  */
 @Composable
-fun MenuContent(uiState: MenuUiState, account: AccountActions, onOpenProjects: () -> Unit, modifier: Modifier = Modifier) {
+fun MenuContent(
+    uiState: MenuUiState,
+    account: AccountActions,
+    onOpenProjects: () -> Unit,
+    onOpenFeature: (MenuFeature) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             modifier =
@@ -92,7 +101,16 @@ fun MenuContent(uiState: MenuUiState, account: AccountActions, onOpenProjects: (
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Column(Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 20.dp)) {
-                BrandBar()
+                BrandBar {
+                    IconButton(onClick = { onOpenFeature(MenuFeature.Settings) }, modifier = Modifier.offset(x = 12.dp)) {
+                        Icon(
+                            painterResource(R.drawable.ic_settings),
+                            contentDescription = stringResource(R.string.menu_settings),
+                            modifier = Modifier.size(26.dp),
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
                 Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     account.onOpenProfile?.let { ProfileCard(uiState.profile, onOpen = it) }
                     val organization = uiState.profile?.organization
@@ -102,21 +120,36 @@ fun MenuContent(uiState: MenuUiState, account: AccountActions, onOpenProjects: (
                 }
                 Spacer(Modifier.height(20.dp))
 
-                GroupLabel(stringResource(R.string.menu_section_workspace))
-                MenuRow(
-                    painterResource(R.drawable.ic_projects),
-                    stringResource(R.string.nav_projects),
-                    stringResource(R.string.menu_projects_description),
-                    tone = RowTone.Info,
-                    onClick = onOpenProjects
-                )
+                MenuGroup.entries.forEachIndexed { index, group ->
+                    if (index > 0) GroupRule()
+                    GroupLabel(stringResource(group.labelRes))
+                    // Projects is built, so it leads its group and opens the real section.
+                    if (group == MenuGroup.Workspace) {
+                        MenuRow(
+                            painterResource(R.drawable.ic_projects),
+                            stringResource(R.string.nav_projects),
+                            stringResource(R.string.menu_projects_description),
+                            tone = MenuTone.Info,
+                            onClick = onOpenProjects
+                        )
+                    }
+                    MenuFeature.inGroup(group).forEach { feature ->
+                        MenuRow(
+                            painterResource(feature.iconRes),
+                            stringResource(feature.titleRes),
+                            stringResource(feature.descriptionRes),
+                            tone = feature.tone,
+                            onClick = { onOpenFeature(feature) }
+                        )
+                    }
+                }
                 GroupRule()
                 GroupLabel(stringResource(R.string.menu_section_account))
                 MenuRow(
                     painterResource(R.drawable.ic_sign_out),
                     stringResource(R.string.action_sign_out),
                     stringResource(R.string.menu_sign_out_description),
-                    tone = RowTone.Danger,
+                    tone = MenuTone.Danger,
                     onClick = account.onSignOut
                 )
             }
@@ -283,9 +316,6 @@ private fun GroupRule() {
     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
 }
 
-/** The colour of a row's icon tile. It only sets rows apart; the words say what each one does. */
-private enum class RowTone { Info, Danger }
-
 /**
  * One place to go, straight on the page: a tinted icon tile, the name with a line on what's there,
  * and a chevron. The line follows the name where it fits (tablets, phones on their side) and goes
@@ -293,12 +323,16 @@ private enum class RowTone { Info, Danger }
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MenuRow(icon: Painter, title: String, description: String, tone: RowTone, onClick: () -> Unit) {
+private fun MenuRow(icon: Painter, title: String, description: String, tone: MenuTone, onClick: () -> Unit) {
     val colors = EchnoTheme.colors
     val (tile, tint) =
         when (tone) {
-            RowTone.Info -> colors.infoContainer to colors.info
-            RowTone.Danger -> colors.dangerContainer to colors.danger
+            MenuTone.Info -> colors.infoContainer to colors.info
+            MenuTone.Navy -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+            MenuTone.Warning -> colors.warningContainer to colors.warning
+            MenuTone.Success -> colors.successContainer to colors.success
+            MenuTone.Violet -> colors.violetContainer to colors.violet
+            MenuTone.Danger -> colors.dangerContainer to colors.danger
         }
     Row(
         modifier =
@@ -379,17 +413,17 @@ private val previewAccount = AccountActions(canSwitchOrganization = true, onSwit
 @Preview(name = "Dark", showSystemUi = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun MenuPreview() {
-    EchnoTheme { MenuContent(previewState, previewAccount, onOpenProjects = {}) }
+    EchnoTheme { MenuContent(previewState, previewAccount, onOpenProjects = {}, onOpenFeature = {}) }
 }
 
 @Preview(name = "Narrow, loading", showSystemUi = true, device = "spec:width=360dp,height=740dp,dpi=420")
 @Composable
 private fun MenuLoadingPreview() {
-    EchnoTheme { MenuContent(MenuUiState(), previewAccount, onOpenProjects = {}) }
+    EchnoTheme { MenuContent(MenuUiState(), previewAccount, onOpenProjects = {}, onOpenFeature = {}) }
 }
 
 @TabletPreviews
 @Composable
 private fun MenuTabletPreview() {
-    EchnoTheme { MenuContent(previewState, previewAccount, onOpenProjects = {}) }
+    EchnoTheme { MenuContent(previewState, previewAccount, onOpenProjects = {}, onOpenFeature = {}) }
 }

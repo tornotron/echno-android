@@ -1,0 +1,14 @@
+<!-- A bookmark: Saved and Recent.
+     Stroke icon drawn on a 24-unit grid; Compose's Icon tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M6,4h12v17l-6,-4 -6,4z"
+        android:strokeWidth="2"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,26 @@
+<!-- A clipboard with a tick: the Inspections and QA/QC module.
+     Stroke icon drawn on a 24-unit grid; Compose's Icon tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M8,4H6a1,1 0,0 0,-1,1v15a1,1 0,0 0,1,1h12a1,1 0,0 0,1,-1V5a1,1 0,0 0,-1,-1h-2"
+        android:strokeWidth="2"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9,3h6v3H9z"
+        android:strokeWidth="2"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9,13l2,2 4,-4"
+        android:strokeWidth="2"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
