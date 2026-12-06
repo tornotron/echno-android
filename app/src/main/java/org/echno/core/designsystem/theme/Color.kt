@@ -5,7 +5,8 @@ import androidx.compose.ui.graphics.Color
 // "Clear Site": navy ink and actions on a cool, near-white ground, with white cards set off by a
 // hairline. Amber marks progress and the section in view, never a button or thin text on white (it
 // fails contrast); AmberText is the darker shade for when amber has to be text. Status colours
-// (green, amber, red, blue) each come with a pale tint for the pill or tile behind them.
+// (green, amber, red, blue) each come with a pale tint for the pill or tile behind them. Violet is
+// not a status: it only sets some Menu icon tiles apart from the blue ones.
 
 // Brand colour, sampled from the echno logo artwork.
 val EchnoNavy = Color(0xFF183867)
@@ -29,6 +30,8 @@ val SiteRed = Color(0xFFC62B1F)
 val RedTint = Color(0xFFFDEBE9)
 val SiteBlue = Color(0xFF2160D8)
 val BlueTint = Color(0xFFE7EFFD)
+val SiteViolet = Color(0xFF4F46BA)
+val VioletTint = Color(0xFFECEBFB)
 
 // Dark
 val NightGround = Color(0xFF0B1424)
@@ -49,6 +52,8 @@ val NightRed = Color(0xFFFFB4AB)
 val NightRedTint = Color(0xFF3D1B18)
 val NightBlue = Color(0xFFA3BFFA)
 val NightBlueTint = Color(0xFF1B2C4E)
+val NightViolet = Color(0xFFB9B4F7)
+val NightVioletTint = Color(0xFF27244D)
 
 // Splash tagline: navy on the light artwork; on the dark artwork a lighter grey than the
 // logo so the small text stays readable.

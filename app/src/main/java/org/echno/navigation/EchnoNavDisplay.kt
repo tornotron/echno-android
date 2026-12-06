@@ -151,11 +151,26 @@ fun EchnoNavDisplay(
                         )
                     }
                     entry<Menu> {
-                        MenuScreen(account = account, onOpenProjects = { backStack.showTopLevel(TopLevelDestination.Projects) })
+                        MenuScreen(
+                            account = account,
+                            onOpenProjects = { backStack.showTopLevel(TopLevelDestination.Projects) },
+                            onOpenFeature = { feature -> backStack.add(ComingSoon(feature)) }
+                        )
                     }
 
                     entry<ProjectDetail> { route ->
                         ProjectDetailScreen(projectId = route.projectId, onBack = { backStack.removeLastOrNull() })
+                    }
+                    // Menu places not built yet. Replace with the feature's own route when it lands.
+                    entry<ComingSoon> { route ->
+                        val title = stringResource(route.feature.titleRes)
+                        ComingSoonScreen(
+                            title = title,
+                            message = stringResource(R.string.menu_coming_soon_message, title),
+                            account = null,
+                            subtitle = stringResource(route.feature.descriptionRes),
+                            onBack = { backStack.removeLastOrNull() }
+                        )
                     }
                     entry<Profile> {
                         ProfileScreen(

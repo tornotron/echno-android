@@ -86,7 +86,7 @@ private val DarkColorScheme =
 /**
  * Colours Material has no role for: the logo, amber used as text, the hairline between rows in a
  * card, the initials disc, and the status colours, each a strong colour (a dot, an icon) with a
- * pale tint to sit on.
+ * pale tint to sit on. [violet] is the one colour that isn't a status: some Menu icon tiles.
  */
 @Immutable
 data class EchnoColors(
@@ -102,7 +102,9 @@ data class EchnoColors(
     val danger: Color,
     val dangerContainer: Color,
     val info: Color,
-    val infoContainer: Color
+    val infoContainer: Color,
+    val violet: Color,
+    val violetContainer: Color
 )
 
 private val LightEchnoColors =
@@ -119,7 +121,9 @@ private val LightEchnoColors =
         danger = SiteRed,
         dangerContainer = RedTint,
         info = SiteBlue,
-        infoContainer = BlueTint
+        infoContainer = BlueTint,
+        violet = SiteViolet,
+        violetContainer = VioletTint
     )
 
 private val DarkEchnoColors =
@@ -136,7 +140,9 @@ private val DarkEchnoColors =
         danger = NightRed,
         dangerContainer = NightRedTint,
         info = NightBlue,
-        infoContainer = NightBlueTint
+        infoContainer = NightBlueTint,
+        violet = NightViolet,
+        violetContainer = NightVioletTint
     )
 
 private val LocalEchnoColors = staticCompositionLocalOf { LightEchnoColors }

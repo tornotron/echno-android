@@ -2,6 +2,7 @@ package org.echno.navigation
 
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
+import org.echno.feature.menu.ui.MenuFeature
 
 // Each destination is a type. Arguments become constructor properties
 // (e.g. `data class ProjectDetail(val id: Long) : NavKey`), so they are checked at compile time.
@@ -58,3 +59,7 @@ data class ProjectDetail(val projectId: Long) : NavKey
 /** The signed-in user's profile, opened from the Account menu. */
 @Serializable
 data object Profile : NavKey
+
+/** A place in the Menu that isn't built yet: a "Coming soon" page for [feature], opened from its row. */
+@Serializable
+data class ComingSoon(val feature: MenuFeature) : NavKey
