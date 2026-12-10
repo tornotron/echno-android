@@ -102,9 +102,128 @@
     <string name="nav_notifications">Notifications</string>
     <string name="nav_menu">Menu</string>
     <string name="coming_soon_title">Coming soon</string>
-    <string name="home_coming_soon">A summary of your projects, tasks and inspections will appear here.</string>
     <string name="scan_coming_soon">Scanning on site will be available here in a later update.</string>
     <string name="notifications_coming_soon">Updates from your projects will appear here.</string>
+
+    <!-- Home dashboard -->
+    <string name="home_greeting_morning">Good Morning, %1$s</string>
+    <string name="home_greeting_afternoon">Good Afternoon, %1$s</string>
+    <string name="home_greeting_evening">Good Evening, %1$s</string>
+    <string name="home_greeting_morning_plain">Good Morning</string>
+    <string name="home_greeting_afternoon_plain">Good Afternoon</string>
+    <string name="home_greeting_evening_plain">Good Evening</string>
+    <string name="home_subtitle">Portfolio overview across all your projects and worksites.</string>
+    <string name="home_notifications">Notifications</string>
+    <plurals name="home_notifications_unread">
+        <item quantity="one">Notifications, %d unread</item>
+        <item quantity="other">Notifications, %d unread</item>
+    </plurals>
+    <string name="home_refresh_failed">Couldn\'t refresh everything. Some figures are from earlier.</string>
+    <string name="home_portfolio_error_title">Couldn\'t load your projects</string>
+    <string name="home_portfolio_no_access">Your role doesn\'t include the organization\'s projects.</string>
+    <string name="home_portfolio_partial">Figures cover the newest %1$d of %2$d projects.</string>
+    <string name="home_value_missing">–</string>
+
+    <string name="home_scope_all">All Projects</string>
+    <string name="home_scope_project">By Project</string>
+    <string name="home_scope_site">By Site</string>
+    <string name="home_scope_label">Showing</string>
+    <string name="home_scope_change">Change</string>
+    <string name="home_scope_choose_project">Choose a project</string>
+    <string name="home_scope_choose_site">Choose a worksite</string>
+    <string name="home_scope_no_projects">There are no projects yet.</string>
+    <string name="home_scope_no_sites">No project has a site address yet. Add one to a project to see it here.</string>
+    <plurals name="home_scope_site_projects">
+        <item quantity="one">%d project</item>
+        <item quantity="other">%d projects</item>
+    </plurals>
+
+    <string name="home_stat_projects">Projects</string>
+    <string name="home_stat_sites">Worksites</string>
+    <string name="home_stat_team">Workforce</string>
+    <string name="home_stat_issues">Open Issues</string>
+    <plurals name="home_stat_projects_active">
+        <item quantity="one">%d active</item>
+        <item quantity="other">%d active</item>
+    </plurals>
+    <plurals name="home_stat_sites_cities">
+        <item quantity="one">%d city</item>
+        <item quantity="other">%d cities</item>
+    </plurals>
+    <plurals name="home_stat_team_teams">
+        <item quantity="one">%d team</item>
+        <item quantity="other">%d teams</item>
+    </plurals>
+    <plurals name="home_stat_issues_blocked">
+        <item quantity="one">%d blocked</item>
+        <item quantity="other">%d blocked</item>
+    </plurals>
+    <string name="home_chip_no_access">No access</string>
+    <string name="home_chip_failed">Not loaded</string>
+
+    <string name="home_progress_title">Portfolio Progress</string>
+    <string name="home_progress_view_report">View Report</string>
+    <plurals name="home_progress_basis">
+        <item quantity="one">Across %d project</item>
+        <item quantity="other">Across %d projects</item>
+    </plurals>
+    <string name="home_progress_none">No progress recorded yet</string>
+    <string name="home_progress_planned">Planned</string>
+    <string name="home_progress_actual">Actual</string>
+    <string name="home_progress_variance">Variance</string>
+
+    <string name="home_projects_title">Projects Overview</string>
+    <string name="home_projects_view_all">View All Projects</string>
+    <plurals name="home_projects_team">
+        <item quantity="one">%1$s workforce</item>
+        <item quantity="other">%1$s workforce</item>
+    </plurals>
+    <string name="home_projects_empty">No projects yet. Projects in this organization will appear here.</string>
+
+    <string name="home_actions_title">Quick Actions</string>
+    <string name="home_action_attendance">Mark Attendance</string>
+    <string name="home_action_inspection">Create Inspection</string>
+    <string name="home_action_observation">Log Safety Observation</string>
+    <string name="home_action_issue">Raise Issue</string>
+    <string name="home_action_requisition">Material Requisition</string>
+    <string name="home_action_grn">Record GRN</string>
+    <string name="home_action_workforce">Manage Workforce</string>
+    <string name="home_action_leave">Request Leave</string>
+    <string name="home_action_reports">View Reports</string>
+    <string name="home_action_more">More Actions</string>
+
+    <string name="home_attention_title">Attention</string>
+    <string name="home_attention_view_all">View All</string>
+    <plurals name="home_attention_leave">
+        <item quantity="one">%d leave request pending your approval</item>
+        <item quantity="other">%d leave requests pending your approval</item>
+    </plurals>
+    <plurals name="home_attention_attendance">
+        <item quantity="one">%d attendance record awaiting your approval</item>
+        <item quantity="other">%d attendance records awaiting your approval</item>
+    </plurals>
+    <plurals name="home_attention_documents">
+        <item quantity="one">%d asset document expired or expiring in 7 days</item>
+        <item quantity="other">%d asset documents expired or expiring in 7 days</item>
+    </plurals>
+    <string name="home_attention_requisitions">Material requisitions awaiting approval</string>
+    <string name="home_attention_clear">Nothing needs your attention right now.</string>
+    <string name="home_attention_partial">Some items couldn\'t be checked. Pull down to try again.</string>
+
+    <string name="home_activity_title">Across Your Portfolio</string>
+    <string name="home_range_week">7D</string>
+    <string name="home_range_month">30D</string>
+    <string name="home_range_quarter">90D</string>
+    <string name="home_range_week_description">Last 7 days</string>
+    <string name="home_range_month_description">Last 30 days</string>
+    <string name="home_range_quarter_description">Last 90 days</string>
+    <string name="home_metric_inspections">Inspections</string>
+    <string name="home_metric_safety">Safety Compliance</string>
+    <string name="home_metric_grns">Material GRNs</string>
+    <string name="home_metric_qc">QC Pass Rate</string>
+    <string name="home_trend_percent">%1$+d%%</string>
+    <string name="home_trend_count">%1$+d</string>
+    <string name="home_trend_description">%1$s compared with the %2$d days before</string>
 
     <!-- Menu -->
     <string name="menu_view_profile">View Profile</string>
