@@ -12,10 +12,12 @@ Early development. What works today:
   stored encrypted on the device, and the access token is refreshed when it expires.
 * **Create an account**, with the same validation rules as the web app.
 * **Choose an organization** when the user belongs to more than one, and switch later.
-* **Profile:** the signed-in user's details and the organization they work in. This is the first
-  screen after signing in for now.
-
-Projects is next. It waits for a backend change that lets the app's tokens reach the project endpoints.
+* **Home:** the portfolio dashboard, the first screen after signing in: project, worksite, team and
+  open-issue counts for all projects or one project or worksite, average progress, the projects
+  under way, quick actions, what waits on your approval and goods received over 7, 30 or 90 days.
+  Figures the backend can't give yet are marked "Coming soon".
+* **Projects:** the organization's projects and each project's details.
+* **Profile:** the signed-in user's details and the organization they work in.
 
 ## Tech stack
 
