@@ -30,6 +30,10 @@ import org.echno.core.ui.currentLayoutWidth
 import org.echno.feature.auth.ui.register.RegisterScreen
 import org.echno.feature.auth.ui.welcome.WelcomeNotice
 import org.echno.feature.auth.ui.welcome.WelcomeScreen
+import org.echno.feature.home.ui.HomeNavigation
+import org.echno.feature.home.ui.HomeScreen
+import org.echno.feature.home.ui.QuickAction
+import org.echno.feature.menu.ui.MenuFeature
 import org.echno.feature.menu.ui.MenuScreen
 import org.echno.feature.organization.ui.OrganizationPickerScreen
 import org.echno.feature.organization.ui.join.JoinOrganizationScreen
@@ -133,9 +137,27 @@ fun EchnoNavDisplay(
                     // Once the code is redeemed the organization is selected, and the session change replaces the stack with Home.
                     entry<JoinOrganization> { JoinOrganizationScreen(onBack = { backStack.removeLastOrNull() }) }
 
-                    // The main sections. Home, Scan and Notifications are stand-ins until their features are built.
+                    // The main sections. Scan and Notifications are stand-ins until their features are built.
                     entry<Home> {
-                        ComingSoonScreen(stringResource(R.string.nav_home), stringResource(R.string.home_coming_soon), account)
+                        HomeScreen(
+                            account = account,
+                            navigation =
+                            HomeNavigation(
+                                onOpenNotifications = { backStack.showTopLevel(TopLevelDestination.Notifications) },
+                                onOpenProjects = { backStack.showTopLevel(TopLevelDestination.Projects) },
+                                onOpenProject = { id -> backStack.add(ProjectDetail(id)) },
+                                onOpenReports = { backStack.add(ComingSoon(MenuFeature.Reports)) },
+                                onOpenApprovals = { backStack.add(ComingSoon(MenuFeature.Approvals)) },
+                                onOpenAssets = { backStack.add(ComingSoon(MenuFeature.Assets)) },
+                                onQuickAction = { action ->
+                                    when (action) {
+                                        QuickAction.MoreActions -> backStack.showTopLevel(TopLevelDestination.Menu)
+                                        QuickAction.ViewReports -> backStack.add(ComingSoon(MenuFeature.Reports))
+                                        else -> backStack.add(QuickActionComingSoon(action))
+                                    }
+                                }
+                            )
+                        )
                     }
                     entry<ProjectList> {
                         ProjectListScreen(account = account, onOpenProject = { id -> backStack.add(ProjectDetail(id)) })
@@ -169,6 +191,16 @@ fun EchnoNavDisplay(
                             message = stringResource(R.string.menu_coming_soon_message, title),
                             account = null,
                             subtitle = stringResource(route.feature.descriptionRes),
+                            onBack = { backStack.removeLastOrNull() }
+                        )
+                    }
+                    // Home quick actions not built yet. Send the action to its workflow's route when it lands.
+                    entry<QuickActionComingSoon> { route ->
+                        val title = stringResource(route.action.titleRes)
+                        ComingSoonScreen(
+                            title = title,
+                            message = stringResource(R.string.menu_coming_soon_message, title),
+                            account = null,
                             onBack = { backStack.removeLastOrNull() }
                         )
                     }
