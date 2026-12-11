@@ -41,9 +41,12 @@ data class AccountActions(
     }
 }
 
-/** The round avatar at the end of a header, opening the account menu. TalkBack reads it as "Account". */
+/**
+ * The round avatar at the end of a header, opening the account menu: the user's [initials] when the
+ * screen knows them, the account icon otherwise. TalkBack reads it as "Account" either way.
+ */
 @Composable
-fun AccountMenu(actions: AccountActions) {
+fun AccountMenu(actions: AccountActions, initials: String? = null) {
     var expanded by remember { mutableStateOf(false) }
     val label = stringResource(R.string.account_menu)
     Box {
@@ -55,7 +58,11 @@ fun AccountMenu(actions: AccountActions) {
             contentColor = EchnoTheme.colors.onAvatar
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.ic_account), contentDescription = null, modifier = Modifier.size(24.dp))
+                if (initials != null) {
+                    Text(initials, style = MaterialTheme.typography.labelMedium)
+                } else {
+                    Icon(painterResource(R.drawable.ic_account), contentDescription = null, modifier = Modifier.size(24.dp))
+                }
             }
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
