@@ -2,6 +2,7 @@ package org.echno.navigation
 
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
+import org.echno.feature.home.ui.QuickAction
 import org.echno.feature.menu.ui.MenuFeature
 
 // Each destination is a type. Arguments become constructor properties
@@ -32,7 +33,7 @@ data object JoinOrganization : NavKey
 
 // The main sections, one per item in the navigation bar (TopLevelDestination).
 
-/** The first screen once signed in and working in an organization. */
+/** The portfolio dashboard: the first screen once signed in and working in an organization. */
 @Serializable
 data object Home : NavKey
 
@@ -63,3 +64,7 @@ data object Profile : NavKey
 /** A place in the Menu that isn't built yet: a "Coming soon" page for [feature], opened from its row. */
 @Serializable
 data class ComingSoon(val feature: MenuFeature) : NavKey
+
+/** A Home quick action whose workflow isn't built yet: a "Coming soon" page for [action], opened from its tile. */
+@Serializable
+data class QuickActionComingSoon(val action: QuickAction) : NavKey

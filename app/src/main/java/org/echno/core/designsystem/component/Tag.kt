@@ -15,8 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import org.echno.R
 import org.echno.core.designsystem.theme.EchnoTheme
 
 /**
@@ -51,6 +53,16 @@ fun Tag(text: String, modifier: Modifier = Modifier, tone: TagTone = TagTone.Neu
             Text(text, style = MaterialTheme.typography.labelSmall)
         }
     }
+}
+
+/**
+ * "Coming soon", in place of something the app will have but the backend can't give it yet: a figure,
+ * a row, an action. It stands where the value would be, so the layout keeps its shape; it does nothing
+ * when tapped.
+ */
+@Composable
+fun ComingSoonTag(modifier: Modifier = Modifier) {
+    Tag(stringResource(R.string.coming_soon_title), modifier)
 }
 
 /** The small filled circle that colours a status: on a [Tag], or before a line of text. */

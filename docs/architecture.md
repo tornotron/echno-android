@@ -134,8 +134,19 @@ Choosing a section (`showTopLevel`) keeps Home at the bottom and puts that secti
 so Back from any section returns to Home, and Back from Home leaves the app. The section you leave
 is popped, so it loads afresh when you return.
 
-Home, Scan and Notifications show `ComingSoonScreen` until their features are built: replace the
-`entry<…>` in `EchnoNavDisplay` with the feature's screen. New modules (people, materials,
+Scan and Notifications show `ComingSoonScreen` until their features are built: replace the
+`entry<…>` in `EchnoNavDisplay` with the feature's screen.
+
+**Home** (`feature/home`) is the portfolio dashboard. The backend has no dashboard endpoint, so
+`HomeRepository` reads each figure from the endpoint that owns it, all at once, and each figure
+(`Stat`) loads, fails or is refused (403: not for this role) on its own. The project figures come
+from one request for the project summaries and are narrowed on the device to one project or one
+worksite (a project's street address; projects at the same address share it). What the backend
+can't give yet (a planned baseline, inspection and QC counts by date, requisitions awaiting
+approval) shows a `ComingSoonTag` instead of a number. Home stays at the bottom of the back stack,
+so its ViewModel survives other sections; it reloads quietly when it comes back into view after a
+minute, and on pull to refresh. Quick actions whose workflow isn't built push
+`QuickActionComingSoon`; when one lands, send its action to the new route in `EchnoNavDisplay`. New modules (people, materials,
 inspections…) are reached from Menu. Each one not built yet is a `MenuFeature`: its row (or the
 Settings gear) pushes the `ComingSoon` route, a `ComingSoonScreen` with a back arrow. When a module
 lands, remove it from `MenuFeature` and give its row the module's own route in `MenuScreen`.
@@ -153,11 +164,15 @@ or sizes:
   Wallpaper-based dynamic colour is not used.
 - **Type**: page titles (the display and headline styles) are in the system serif, Noto Serif on
   Android; everything else is Atkinson Hyperlegible Next, bundled under the SIL Open Font License
-  (`assets/licenses/`). Body text is 17sp and nothing is smaller than 14sp.
+  (`assets/licenses/`). Body text is 17sp and nothing is smaller than 14sp. The one exception is the
+  Home dashboard, drawn to its reference design with four figures and five shortcuts across a phone:
+  it has its own smaller scale (`HomeText`, down to 11sp), and its grids show fewer across when the
+  system text size grows.
 - **Components** cover what the designs repeat: `ScreenHeader` (the logo, the account, the serif
   title and an optional back arrow), `PageHeader` (forms), `PrimaryButton` (one per screen),
-  `SectionHeader`, `DetailCard`, `Tag` (status pills), `ProgressBar`, `FormField`, `ChoiceTrack`
-  and the loading, empty and error states.
+  `SectionHeader`, `DetailCard`, `Tag` (status pills) and `ComingSoonTag` (in place of what the
+  backend can't give yet), `ProgressBar`, `FormField`, `ChoiceTrack` and the loading, empty and
+  error states.
 
 A screen picks its layout from the **window width**, not from the device type. `currentLayoutWidth()`
 returns `Compact` (under 600dp), `Medium` (600–840dp) or `Expanded` (840dp and up). Compact and
