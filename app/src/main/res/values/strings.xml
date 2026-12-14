@@ -103,7 +103,56 @@
     <string name="nav_menu">Menu</string>
     <string name="coming_soon_title">Coming soon</string>
     <string name="scan_coming_soon">Scanning on site will be available here in a later update.</string>
-    <string name="notifications_coming_soon">Updates from your projects will appear here.</string>
+    <plurals name="notifications_unread_count">
+        <item quantity="one">%d unread</item>
+        <item quantity="other">%d unread</item>
+    </plurals>
+    <string name="notifications_all_caught_up">You\'re all caught up</string>
+    <string name="notifications_filter_all">All</string>
+    <string name="notifications_filter_unread">Unread</string>
+    <string name="notifications_mark_all_read">Mark all read</string>
+    <string name="notifications_mark_read">Mark as read</string>
+    <string name="notifications_unread">Unread</string>
+    <string name="notifications_group_today">Today</string>
+    <string name="notifications_group_yesterday">Yesterday</string>
+    <string name="notifications_group_earlier">Earlier</string>
+    <string name="notifications_time_just_now">Just now</string>
+    <plurals name="notifications_time_minutes">
+        <item quantity="one">%d min ago</item>
+        <item quantity="other">%d min ago</item>
+    </plurals>
+    <plurals name="notifications_time_hours">
+        <item quantity="one">%d hr ago</item>
+        <item quantity="other">%d hr ago</item>
+    </plurals>
+    <string name="notifications_time_yesterday">Yesterday, %1$s</string>
+    <string name="notifications_time_date">%1$s, %2$s</string>
+    <string name="notifications_category_leave">Leave</string>
+    <string name="notifications_category_approvals">Approvals</string>
+    <string name="notifications_category_materials">Materials</string>
+    <string name="notifications_category_documents">Documents</string>
+    <string name="notifications_kind_leave_submitted">Leave request submitted</string>
+    <string name="notifications_kind_leave_pending">Leave request pending your approval</string>
+    <string name="notifications_kind_leave_approved">Leave approved</string>
+    <string name="notifications_kind_leave_rejected">Leave rejected</string>
+    <string name="notifications_kind_leave_cancelled">Leave cancelled</string>
+    <string name="notifications_kind_leave_balance_low">Leave balance low</string>
+    <string name="notifications_kind_leave_reminder">Leave reminder</string>
+    <string name="notifications_kind_approval_delegated">Approval delegated to you</string>
+    <string name="notifications_kind_low_stock">Material running low</string>
+    <string name="notifications_kind_reversal_approved">Reversal approved</string>
+    <string name="notifications_kind_reversal_rejected">Reversal rejected</string>
+    <string name="notifications_untitled">Notification</string>
+    <string name="notifications_empty_title">No notifications yet</string>
+    <string name="notifications_empty_message">Leave requests, approvals, low stock and other updates for you will appear here.</string>
+    <string name="notifications_unread_empty_message">Nothing unread. New updates will appear here.</string>
+    <string name="notifications_no_inbox_title">No inbox for this account</string>
+    <string name="notifications_no_inbox_message">Notifications go to employees of this organization. Ask your admin to add you as an employee.</string>
+    <string name="notifications_error_title">Couldn\'t load your notifications</string>
+    <string name="notifications_load_more_error">Couldn\'t load more notifications. %1$s</string>
+    <string name="notifications_refresh_error">Couldn\'t refresh your notifications. %1$s</string>
+    <string name="notifications_mark_read_error">Couldn\'t mark it as read. %1$s</string>
+    <string name="notifications_mark_all_error">Couldn\'t mark them as read. %1$s</string>
 
     <!-- Home dashboard -->
     <string name="home_greeting_morning">Good Morning, %1$s</string>
