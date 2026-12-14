@@ -17,6 +17,7 @@ import org.echno.feature.home.ui.DayPart
 import org.echno.feature.home.ui.HomeViewModel
 import org.echno.feature.home.ui.Stat
 import org.echno.feature.home.ui.TimeRange
+import org.echno.feature.notification.data.UnreadNotifications
 import org.echno.feature.profile.FakeProfileRepository
 import org.echno.feature.profile.asha
 import org.echno.feature.project.MutableClock
@@ -50,7 +51,9 @@ class HomeViewModelTest {
             totalCount = 3
         )
 
-    private fun viewModel() = HomeViewModel(repository, profiles, selectedOrganization, clock)
+    private val unreadNotifications = UnreadNotifications(selectedOrganization)
+
+    private fun viewModel() = HomeViewModel(repository, profiles, selectedOrganization, unreadNotifications, clock)
 
     @Test
     fun `loads every figure at once`() = runTest {
@@ -212,6 +215,22 @@ class HomeViewModelTest {
         assertFalse(viewModel.uiState.value.refreshing)
         advanceUntilIdle()
         assertEquals(2, repository.portfolioRequests)
+    }
+
+    @Test
+    fun `the bell follows notifications read elsewhere`() = runTest {
+        repository.unread = ApiResult.Success(3)
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertEquals(3L, viewModel.uiState.value.unreadNotifications)
+
+        unreadNotifications.markedRead(1)
+        advanceUntilIdle()
+        assertEquals(2L, viewModel.uiState.value.unreadNotifications)
+
+        unreadNotifications.set(0)
+        advanceUntilIdle()
+        assertEquals(0L, viewModel.uiState.value.unreadNotifications)
     }
 
     @Test
