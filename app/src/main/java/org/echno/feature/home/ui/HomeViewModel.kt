@@ -25,6 +25,7 @@ import org.echno.feature.home.domain.IssueCounts
 import org.echno.feature.home.domain.PeriodCount
 import org.echno.feature.home.domain.Portfolio
 import org.echno.feature.home.domain.PortfolioScope
+import org.echno.feature.notification.data.UnreadNotifications
 import org.echno.feature.profile.data.ProfileRepository
 import org.echno.feature.profile.domain.Profile
 
@@ -80,13 +81,15 @@ data class HomeUiState(
  * Home stays at the bottom of the back stack, so this ViewModel lives while other sections are opened
  * on top. When Home comes back into view, [refreshIfStale] reloads quietly if the figures are older
  * than a minute; pulling down [refresh]es at any time. Switching organization goes back through the
- * picker, which clears the stack, so a new ViewModel loads the new organization.
+ * picker, which clears the stack, so a new ViewModel loads the new organization. The unread count is
+ * shared with the Notifications screen through [UnreadNotifications], so the bell follows what is read there.
  */
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val repository: HomeRepository,
     private val profileRepository: ProfileRepository,
     private val selectedOrganization: SelectedOrganization,
+    private val unreadNotifications: UnreadNotifications,
     private val clock: Clock
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState(dayPart = dayPart()))
@@ -104,6 +107,12 @@ class HomeViewModel @Inject constructor(
     private var loadedAt: Long? = null
 
     init {
+        // Notifications read on their own screen clear the bell here at once, without asking the server.
+        viewModelScope.launch {
+            unreadNotifications.count.collect { count ->
+                if (count != null) _uiState.update { it.copy(unreadNotifications = count) }
+            }
+        }
         load(LoadKind.First)
     }
 
@@ -168,6 +177,7 @@ class HomeViewModel @Inject constructor(
                     }
                     launch {
                         val result = repository.getUnreadNotificationCount()
+                        if (result is ApiResult.Success) unreadNotifications.set(result.data)
                         _uiState.update {
                             it.copy(unreadNotifications = (result as? ApiResult.Success)?.data ?: it.unreadNotifications.takeIf { keep })
                         }
