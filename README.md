@@ -17,6 +17,8 @@ Early development. What works today:
   under way, quick actions, what waits on your approval and goods received over 7, 30 or 90 days.
   Figures the backend can't give yet are marked "Coming soon".
 * **Projects:** the organization's projects and each project's details.
+* **Notifications:** your inbox (leave requests and approvals, low stock, document reversals), all
+  or only unread, with mark as read and mark all read. Home's bell follows the unread count.
 * **Profile:** the signed-in user's details and the organization they work in.
 
 ## Tech stack

@@ -134,8 +134,8 @@ Choosing a section (`showTopLevel`) keeps Home at the bottom and puts that secti
 so Back from any section returns to Home, and Back from Home leaves the app. The section you leave
 is popped, so it loads afresh when you return.
 
-Scan and Notifications show `ComingSoonScreen` until their features are built: replace the
-`entry<…>` in `EchnoNavDisplay` with the feature's screen.
+Scan shows `ComingSoonScreen` until its feature is built: replace its `entry<…>` in
+`EchnoNavDisplay` with the feature's screen.
 
 **Home** (`feature/home`) is the portfolio dashboard. The backend has no dashboard endpoint, so
 `HomeRepository` reads each figure from the endpoint that owns it, all at once, and each figure
@@ -146,8 +146,20 @@ can't give yet (a planned baseline, inspection and QC counts by date, requisitio
 approval) shows a `ComingSoonTag` instead of a number. Home stays at the bottom of the back stack,
 so its ViewModel survives other sections; it reloads quietly when it comes back into view after a
 minute, and on pull to refresh. Quick actions whose workflow isn't built push
-`QuickActionComingSoon`; when one lands, send its action to the new route in `EchnoNavDisplay`. New modules (people, materials,
-inspections…) are reached from Menu. Each one not built yet is a `MenuFeature`: its row (or the
+`QuickActionComingSoon`; when one lands, send its action to the new route in `EchnoNavDisplay`.
+
+**Notifications** (`feature/notification`) is the signed-in user's inbox from
+`/api/v1/notifications`: All or Unread, newest first, a page at a time, grouped under Today,
+Yesterday and Earlier. Tapping an unread one marks it read on screen at once, then on the server,
+and puts it back if that fails; Mark all read clears the lot. The backend's times carry no zone, so
+they are read as the device's. A 403 means the user has no employee record in the organization, so
+no inbox: the screen says so instead of offering a retry. The unread count lives in
+`UnreadNotifications`, a singleton keyed by organization: whoever reads the count or marks
+notifications read updates it, and Home's bell follows it. Notifications don't open anything yet;
+each keeps its `NotificationSubject` (the backend's `entityType` and `entityId`) for when the
+screens they point to (leave requests, materials, document reversals) exist.
+
+New modules (people, materials, inspections…) are reached from Menu. Each one not built yet is a `MenuFeature`: its row (or the
 Settings gear) pushes the `ComingSoon` route, a `ComingSoonScreen` with a back arrow. When a module
 lands, remove it from `MenuFeature` and give its row the module's own route in `MenuScreen`.
 
