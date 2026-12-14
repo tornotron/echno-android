@@ -45,7 +45,7 @@ data object ProjectList : NavKey
 @Serializable
 data object Scan : NavKey
 
-/** Updates for the user. */
+/** The user's notifications: leave, approvals, low stock and the like. */
 @Serializable
 data object NotificationList : NavKey
 

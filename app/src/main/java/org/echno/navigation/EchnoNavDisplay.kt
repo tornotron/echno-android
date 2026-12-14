@@ -35,6 +35,7 @@ import org.echno.feature.home.ui.HomeScreen
 import org.echno.feature.home.ui.QuickAction
 import org.echno.feature.menu.ui.MenuFeature
 import org.echno.feature.menu.ui.MenuScreen
+import org.echno.feature.notification.ui.NotificationListScreen
 import org.echno.feature.organization.ui.OrganizationPickerScreen
 import org.echno.feature.organization.ui.join.JoinOrganizationScreen
 import org.echno.feature.profile.ui.ProfileScreen
@@ -137,7 +138,7 @@ fun EchnoNavDisplay(
                     // Once the code is redeemed the organization is selected, and the session change replaces the stack with Home.
                     entry<JoinOrganization> { JoinOrganizationScreen(onBack = { backStack.removeLastOrNull() }) }
 
-                    // The main sections. Scan and Notifications are stand-ins until their features are built.
+                    // The main sections. Scan is a stand-in until its feature is built.
                     entry<Home> {
                         HomeScreen(
                             account = account,
@@ -165,13 +166,7 @@ fun EchnoNavDisplay(
                     entry<Scan> {
                         ComingSoonScreen(stringResource(R.string.nav_scan), stringResource(R.string.scan_coming_soon), account)
                     }
-                    entry<NotificationList> {
-                        ComingSoonScreen(
-                            stringResource(R.string.nav_notifications),
-                            stringResource(R.string.notifications_coming_soon),
-                            account
-                        )
-                    }
+                    entry<NotificationList> { NotificationListScreen(account = account) }
                     entry<Menu> {
                         MenuScreen(
                             account = account,
