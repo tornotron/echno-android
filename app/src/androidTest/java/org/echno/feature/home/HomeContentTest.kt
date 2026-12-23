@@ -15,6 +15,7 @@ import org.echno.core.designsystem.theme.EchnoTheme
 import org.echno.core.network.AppError
 import org.echno.core.ui.AccountActions
 import org.echno.core.ui.LayoutWidth
+import org.echno.core.ui.Stat
 import org.echno.feature.home.domain.IssueCounts
 import org.echno.feature.home.domain.PeriodCount
 import org.echno.feature.home.domain.Portfolio
@@ -25,7 +26,6 @@ import org.echno.feature.home.ui.HomeContent
 import org.echno.feature.home.ui.HomeNavigation
 import org.echno.feature.home.ui.HomeUiState
 import org.echno.feature.home.ui.QuickAction
-import org.echno.feature.home.ui.Stat
 import org.echno.feature.home.ui.TimeRange
 import org.echno.feature.profile.domain.Profile
 import org.echno.feature.project.domain.ProjectStatus

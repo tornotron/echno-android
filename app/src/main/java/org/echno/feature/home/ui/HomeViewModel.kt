@@ -20,6 +20,8 @@ import kotlinx.coroutines.launch
 import org.echno.core.network.ApiResult
 import org.echno.core.network.AppError
 import org.echno.core.session.SelectedOrganization
+import org.echno.core.ui.Stat
+import org.echno.core.ui.after
 import org.echno.feature.home.data.HomeRepository
 import org.echno.feature.home.domain.IssueCounts
 import org.echno.feature.home.domain.PeriodCount
@@ -28,18 +30,6 @@ import org.echno.feature.home.domain.PortfolioScope
 import org.echno.feature.notification.data.UnreadNotifications
 import org.echno.feature.profile.data.ProfileRepository
 import org.echno.feature.profile.domain.Profile
-
-/** A figure on the dashboard that loads on its own, so one that fails leaves the others standing. */
-sealed interface Stat<out T> {
-    data object Loading : Stat<Nothing>
-
-    data class Ready<out T>(val value: T) : Stat<T>
-
-    /** 403: the user's role doesn't cover it, or the module is switched off for the organization. */
-    data object NoAccess : Stat<Nothing>
-
-    data class Failed(val error: AppError) : Stat<Nothing>
-}
 
 /** The periods "Across Your Portfolio" can cover. */
 enum class TimeRange(val days: Long) {
@@ -304,18 +294,4 @@ class HomeViewModel @Inject constructor(
         /** How far ahead the Attention card looks for asset documents lapsing. */
         const val EXPIRING_WITHIN_DAYS = 7
     }
-}
-
-/**
- * The figure after a load: the new value; 403 as [Stat.NoAccess]; any other failure as [Stat.Failed],
- * unless [keep] (a refresh) and a value is already shown, which then stays.
- */
-private fun <T> Stat<T>.after(result: ApiResult<T>, keep: Boolean): Stat<T> = when (result) {
-    is ApiResult.Success -> Stat.Ready(result.data)
-    is ApiResult.Failure ->
-        when {
-            result.error is AppError.Forbidden -> Stat.NoAccess
-            keep && this is Stat.Ready -> this
-            else -> Stat.Failed(result.error)
-        }
 }

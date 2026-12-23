@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,11 +51,26 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import java.text.NumberFormat
 import org.echno.R
-import org.echno.core.designsystem.component.OutlineButton
+import org.echno.core.designsystem.component.AdaptiveGrid
+import org.echno.core.designsystem.component.CardNote
+import org.echno.core.designsystem.component.Chevron
+import org.echno.core.designsystem.component.DashboardText
+import org.echno.core.designsystem.component.ErrorCard
+import org.echno.core.designsystem.component.FigureChip
+import org.echno.core.designsystem.component.FillBar
+import org.echno.core.designsystem.component.IconTile
+import org.echno.core.designsystem.component.NoteCard
+import org.echno.core.designsystem.component.SectionLoading
+import org.echno.core.designsystem.component.SectionTitle
+import org.echno.core.designsystem.component.SmallComingSoonTag
+import org.echno.core.designsystem.component.TileShape
+import org.echno.core.designsystem.component.WhiteCard
 import org.echno.core.designsystem.component.cardBorder
+import org.echno.core.designsystem.component.fourOrTwo
+import org.echno.core.designsystem.component.rememberNumberFormat
 import org.echno.core.designsystem.theme.EchnoTheme
+import org.echno.core.ui.Stat
 import org.echno.core.ui.messageRes
 import org.echno.feature.home.domain.IssueCounts
 import org.echno.feature.home.domain.PeriodCount
@@ -65,7 +79,7 @@ import org.echno.feature.home.domain.PortfolioScope
 import org.echno.feature.home.domain.PortfolioSummary
 
 // The sections of the dashboard, top to bottom, drawn to the reference design: four figures across,
-// five shortcuts across, in the dashboard's small type (HomeText). Where a phone is too narrow or the
+// five shortcuts across, in the dashboard's small type (DashboardText). Where a phone is too narrow or the
 // system text too large for that, the grids show fewer across rather than squeezing the words.
 
 /** The project figures for the chosen scope, or why there are none: loading, not for this role, failed. */
@@ -82,7 +96,7 @@ internal fun PortfolioSections(uiState: HomeUiState, navigation: HomeNavigation,
             if (portfolio.value.isPartial && uiState.scope == PortfolioScope.All) {
                 Text(
                     stringResource(R.string.home_portfolio_partial, portfolio.value.projects.size, portfolio.value.totalCount),
-                    style = HomeText.small,
+                    style = DashboardText.small,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -186,7 +200,7 @@ private fun StatCard(
             Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(22.dp), tint = tint)
             Spacer(Modifier.height(6.dp))
             FigureText(value)
-            Text(label, style = HomeText.label, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+            Text(label, style = DashboardText.label, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
             Spacer(Modifier.weight(1f).heightIn(min = 6.dp))
             chip()
         }
@@ -198,7 +212,7 @@ private fun StatCard(
 private fun FigureText(value: String?) {
     Text(
         value ?: stringResource(R.string.home_value_missing),
-        style = HomeText.figure,
+        style = DashboardText.figure,
         color = if (value != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1
     )
@@ -231,7 +245,7 @@ private fun ProgressCard(summary: PortfolioSummary, onOpenReports: () -> Unit) {
                 stringResource(R.string.home_progress_title),
                 action = stringResource(R.string.home_progress_view_report),
                 onAction = onOpenReports,
-                style = HomeText.cardTitle
+                style = DashboardText.cardTitle
             )
             Row(
                 Modifier.padding(end = 6.dp),
@@ -241,7 +255,7 @@ private fun ProgressCard(summary: PortfolioSummary, onOpenReports: () -> Unit) {
                 Column(Modifier.weight(0.38f).semantics(mergeDescendants = true) {}) {
                     Text(
                         percent ?: stringResource(R.string.home_value_missing),
-                        style = HomeText.bigFigure,
+                        style = DashboardText.bigFigure,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
@@ -250,7 +264,7 @@ private fun ProgressCard(summary: PortfolioSummary, onOpenReports: () -> Unit) {
                         } else {
                             stringResource(R.string.home_progress_none)
                         },
-                        style = HomeText.small,
+                        style = DashboardText.small,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -261,7 +275,7 @@ private fun ProgressCard(summary: PortfolioSummary, onOpenReports: () -> Unit) {
                 ProgressFigure(stringResource(R.string.home_progress_planned), Modifier.weight(1f)) { SmallComingSoonTag() }
                 StripDivider()
                 ProgressFigure(stringResource(R.string.home_progress_actual), Modifier.weight(1f)) {
-                    Text(percent ?: stringResource(R.string.home_value_missing), style = HomeText.bodyStrong)
+                    Text(percent ?: stringResource(R.string.home_value_missing), style = DashboardText.bodyStrong)
                 }
                 StripDivider()
                 ProgressFigure(stringResource(R.string.home_progress_variance), Modifier.weight(1f)) { SmallComingSoonTag() }
@@ -277,7 +291,7 @@ private fun ProgressFigure(label: String, modifier: Modifier, value: @Composable
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        Text(label, style = HomeText.small, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = DashboardText.small, color = MaterialTheme.colorScheme.onSurfaceVariant)
         value()
     }
 }
@@ -340,13 +354,13 @@ private fun ProjectRow(project: PortfolioProject, barWidth: Dp, onOpen: () -> Un
     ) {
         ProjectThumb()
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(project.name, style = HomeText.bodyStrong, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(project.name, style = DashboardText.bodyStrong, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val workforce =
                 project.memberCount?.let { pluralStringResource(R.plurals.home_projects_team, it.toPluralQuantity(), number.format(it)) }
             listOfNotNull(project.city, workforce).joinToString("  |  ").ifEmpty { null }?.let {
                 Text(
                     it,
-                    style = HomeText.small,
+                    style = DashboardText.small,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -358,7 +372,7 @@ private fun ProjectRow(project: PortfolioProject, barWidth: Dp, onOpen: () -> Un
             Text(
                 stringResource(R.string.projects_progress_value, progress),
                 modifier = Modifier.widthIn(min = 34.dp),
-                style = HomeText.bodyStrong,
+                style = DashboardText.bodyStrong,
                 textAlign = TextAlign.End
             )
         }
@@ -431,7 +445,7 @@ internal fun QuickActionsSection(onQuickAction: (QuickAction) -> Unit) {
                     Text(
                         twoLines(title),
                         modifier = Modifier.clearAndSetSemantics {},
-                        style = HomeText.tile.copy(hyphens = Hyphens.Auto),
+                        style = DashboardText.tile.copy(hyphens = Hyphens.Auto),
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 3
@@ -553,7 +567,7 @@ private fun AttentionRow(item: AttentionItem) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconTile(item.icon, item.container, item.tint, size = 26.dp, iconSize = 16.dp)
-        Text(item.text, modifier = Modifier.weight(1f), style = HomeText.body, color = MaterialTheme.colorScheme.onSurface)
+        Text(item.text, modifier = Modifier.weight(1f), style = DashboardText.body, color = MaterialTheme.colorScheme.onSurface)
         if (item.onOpen != null) Chevron(16.dp) else SmallComingSoonTag()
     }
 }
@@ -584,7 +598,7 @@ internal fun ActivitySection(range: TimeRange, grns: Stat<PeriodCount>, onSelect
             Text(
                 stringResource(R.string.home_activity_title),
                 modifier = Modifier.semantics { heading() },
-                style = HomeText.sectionTitle,
+                style = DashboardText.sectionTitle,
                 color = MaterialTheme.colorScheme.onSurface
             )
             RangeSelector(range, onSelectRange)
@@ -637,12 +651,12 @@ private fun MetricCard(
             Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(22.dp), tint = tint)
             Spacer(Modifier.height(6.dp))
             if (value != null) {
-                Text(value, style = HomeText.figure, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                Text(value, style = DashboardText.figure, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
             } else {
                 // As tall as a figure, so the labels line up across the row.
                 Box(Modifier.height(24.dp), contentAlignment = Alignment.CenterStart) { SmallComingSoonTag() }
             }
-            Text(label, style = HomeText.label, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+            Text(label, style = DashboardText.label, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
             Spacer(Modifier.weight(1f).heightIn(min = 6.dp))
             chip()
         }
@@ -691,7 +705,7 @@ private fun RangeSelector(selected: TimeRange, onSelect: (TimeRange) -> Unit) {
                     Text(
                         stringResource(range.labelRes()),
                         modifier = Modifier.clearAndSetSemantics {},
-                        style = HomeText.segment,
+                        style = DashboardText.segment,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -712,96 +726,3 @@ private fun TimeRange.descriptionRes(): Int = when (this) {
     TimeRange.Month -> R.string.home_range_month_description
     TimeRange.Quarter -> R.string.home_range_quarter_description
 }
-
-// Shared pieces
-
-/** A white card on the page, set off by the hairline. */
-@Composable
-private fun WhiteCard(content: @Composable () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = CardShape,
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = cardBorder()
-    ) {
-        Column { content() }
-    }
-}
-
-/** A sentence in a white card, for a section with nothing to list. */
-@Composable
-private fun NoteCard(text: String) {
-    WhiteCard { CardNote(text) }
-}
-
-@Composable
-private fun CardNote(text: String) {
-    Text(
-        text,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-        style = HomeText.body,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
-}
-
-/** What failed, why, and Retry, in place of a section. */
-@Composable
-private fun ErrorCard(title: String, message: String, onRetry: () -> Unit) {
-    WhiteCard {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconTile(
-                    R.drawable.ic_warning,
-                    MaterialTheme.colorScheme.secondaryContainer,
-                    MaterialTheme.colorScheme.onSecondaryContainer,
-                    size = 36.dp,
-                    iconSize = 20.dp
-                )
-                Text(title, style = HomeText.cardTitle)
-            }
-            Text(message, style = HomeText.body)
-            OutlineButton(stringResource(R.string.action_retry), onClick = onRetry, height = 48.dp)
-        }
-    }
-}
-
-/** A spinner holding a section's place while it loads. */
-@Composable
-private fun SectionLoading(height: Dp = 220.dp) {
-    Box(Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(Modifier.size(28.dp), color = MaterialTheme.colorScheme.primary)
-    }
-}
-
-/**
- * Four across as in the design, while each card keeps room for its words at the user's text size;
- * otherwise two by two.
- */
-@Composable
-private fun fourOrTwo(): (Dp) -> Int {
-    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-    return { width -> if ((width - 8.dp * 3) / 4 >= 82.dp * fontScale) 4 else 2 }
-}
-
-/**
- * [count] cells in rows of equal width and equal height, as many across as [columns] says for the width
- * available. A short last row keeps the cells' width, so they line up with the rows above.
- */
-@Composable
-private fun AdaptiveGrid(columns: (Dp) -> Int, count: Int, gap: Dp, cell: @Composable (index: Int, modifier: Modifier) -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val across = columns(maxWidth).coerceAtLeast(1)
-        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-            (0 until count).chunked(across).forEach { row ->
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    row.forEach { index -> cell(index, Modifier.weight(1f).fillMaxHeight()) }
-                    repeat(across - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-        }
-    }
-}
-
-/** Whole numbers grouped the way the device's language writes them ("2,840", "2.840"). */
-@Composable
-private fun rememberNumberFormat(): NumberFormat = remember { NumberFormat.getIntegerInstance() }

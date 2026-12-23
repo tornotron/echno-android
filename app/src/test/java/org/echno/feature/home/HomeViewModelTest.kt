@@ -7,6 +7,7 @@ import org.echno.core.network.ApiResult
 import org.echno.core.network.AppError
 import org.echno.core.session.SelectedOrganization
 import org.echno.core.testing.MainDispatcherRule
+import org.echno.core.ui.Stat
 import org.echno.feature.home.data.HomeRepository
 import org.echno.feature.home.domain.IssueCounts
 import org.echno.feature.home.domain.PeriodCount
@@ -15,7 +16,6 @@ import org.echno.feature.home.domain.PortfolioScope
 import org.echno.feature.home.domain.SiteAddress
 import org.echno.feature.home.ui.DayPart
 import org.echno.feature.home.ui.HomeViewModel
-import org.echno.feature.home.ui.Stat
 import org.echno.feature.home.ui.TimeRange
 import org.echno.feature.notification.data.UnreadNotifications
 import org.echno.feature.profile.FakeProfileRepository

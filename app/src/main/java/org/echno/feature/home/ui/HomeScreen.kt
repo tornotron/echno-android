@@ -70,12 +70,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import org.echno.R
 import org.echno.core.designsystem.component.BrandBar
+import org.echno.core.designsystem.component.DashboardText
+import org.echno.core.designsystem.component.PagePadding
+import org.echno.core.designsystem.component.TileShape
 import org.echno.core.designsystem.component.cardBorder
 import org.echno.core.designsystem.theme.EchnoTheme
 import org.echno.core.network.AppError
 import org.echno.core.ui.AccountActions
 import org.echno.core.ui.AccountMenu
 import org.echno.core.ui.LayoutWidth
+import org.echno.core.ui.Stat
 import org.echno.core.ui.TabletPreviews
 import org.echno.core.ui.currentLayoutWidth
 import org.echno.feature.home.domain.IssueCounts
@@ -227,13 +231,13 @@ private fun Header(uiState: HomeUiState, account: AccountActions, onOpenNotifica
         Text(
             greeting(uiState),
             modifier = Modifier.padding(top = 6.dp).semantics { heading() },
-            style = HomeText.greeting,
+            style = DashboardText.greeting,
             color = MaterialTheme.colorScheme.onBackground
         )
         Text(
             stringResource(R.string.home_subtitle),
             modifier = Modifier.padding(top = 2.dp),
-            style = HomeText.subtitle,
+            style = DashboardText.subtitle,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -375,7 +379,7 @@ private fun RowScope.ScopeOption(label: String, icon: Int, selected: Boolean, en
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (showIcon) Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(19.dp))
-            Text(label, style = HomeText.segment, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, style = DashboardText.segment, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -413,19 +417,19 @@ private fun ScopeBanner(portfolio: Portfolio, scope: PortfolioScope, onChange: (
         Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
             Text(
                 stringResource(R.string.home_scope_label),
-                style = HomeText.small,
+                style = DashboardText.small,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
             Text(
                 name.orEmpty(),
-                style = HomeText.bodyStrong,
+                style = DashboardText.bodyStrong,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }
         TextButton(onClick = { onChange(mode) }, modifier = Modifier.heightIn(min = 44.dp)) {
-            Text(stringResource(R.string.home_scope_change), style = HomeText.link)
+            Text(stringResource(R.string.home_scope_change), style = DashboardText.link)
         }
     }
 }
