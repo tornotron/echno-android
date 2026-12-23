@@ -123,7 +123,7 @@ Back can never return to a screen from the previous session. Other screens are p
 ### Main sections
 
 Once in an organization, the app has five main sections, listed in `TopLevelDestination`: Home,
-Projects, Scan, Notifications and Menu (a card for you that opens the profile, one for your
+Projects, Scan, People and Menu (a card for you that opens the profile, one for your
 organization that switches it, then rows grouped as Workspace, Reporting, My Echno and Settings,
 and Sign Out last). While one of them is in view, `EchnoNavigationBar` shows below it, or
 `EchnoNavigationRail` beside it on Expanded windows. Scan is `raised`: a round navy button in the
@@ -139,7 +139,7 @@ Scan shows `ComingSoonScreen` until its feature is built: replace its `entry<…
 
 **Home** (`feature/home`) is the portfolio dashboard. The backend has no dashboard endpoint, so
 `HomeRepository` reads each figure from the endpoint that owns it, all at once, and each figure
-(`Stat`) loads, fails or is refused (403: not for this role) on its own. The project figures come
+(`Stat`, in `core/ui`) loads, fails or is refused (403: not for this role) on its own. The project figures come
 from one request for the project summaries and are narrowed on the device to one project or one
 worksite (a project's street address; projects at the same address share it). What the backend
 can't give yet (a planned baseline, inspection and QC counts by date, requisitions awaiting
@@ -148,7 +148,8 @@ so its ViewModel survives other sections; it reloads quietly when it comes back 
 minute, and on pull to refresh. Quick actions whose workflow isn't built push
 `QuickActionComingSoon`; when one lands, send its action to the new route in `EchnoNavDisplay`.
 
-**Notifications** (`feature/notification`) is the signed-in user's inbox from
+**Notifications** (`feature/notification`), opened from Home's bell (it is not a section: it covers
+the bar and has a back arrow), is the signed-in user's inbox from
 `/api/v1/notifications`: All or Unread, newest first, a page at a time, grouped under Today,
 Yesterday and Earlier. Tapping an unread one marks it read on screen at once, then on the server,
 and puts it back if that fails; Mark all read clears the lot. The backend's times carry no zone, so
@@ -159,7 +160,19 @@ notifications read updates it, and Home's bell follows it. Notifications don't o
 each keeps its `NotificationSubject` (the backend's `entityType` and `entityId`) for when the
 screens they point to (leave requests, materials, document reversals) exist.
 
-New modules (people, materials, inspections…) are reached from Menu. Each one not built yet is a `MenuFeature`: its row (or the
+**People** (`feature/people`) is a main section, also reached from Menu's People row and Home's
+Manage Workforce. Its
+dashboard reads `GET /api/v1/people/dashboard` (headcount, on leave, on site, today's attendance against
+the same day last week and a five-day trend, each section `DENIED` when the role doesn't cover it; a
+project manager's figures cover their projects) and `/api/v1/access/web/current-user-access` (the user's
+employee id and permissions), then the leave requests that matter to them (everyone's newest for a role
+that reads all leave, otherwise those waiting on them, or their own) and their own balances. Add Employee
+shows only with `team:invite` across the organization. The section menu and the shortcut tiles open the
+employee directory (search and status filter, then a read-only page per employee) and the Leaves list;
+the other parts of People and the split by workforce are "Coming soon" because the
+backend has none of them yet. The dashboard reloads quietly after a minute away, like Home.
+
+New modules (materials, inspections…) are reached from Menu. Each one not built yet is a `MenuFeature`: its row (or the
 Settings gear) pushes the `ComingSoon` route, a `ComingSoonScreen` with a back arrow. When a module
 lands, remove it from `MenuFeature` and give its row the module's own route in `MenuScreen`.
 
@@ -178,7 +191,8 @@ or sizes:
   Android; everything else is Atkinson Hyperlegible Next, bundled under the SIL Open Font License
   (`assets/licenses/`). Body text is 17sp and nothing is smaller than 14sp. The one exception is the
   Home dashboard, drawn to its reference design with four figures and five shortcuts across a phone:
-  it has its own smaller scale (`HomeText`, down to 11sp), and its grids show fewer across when the
+  it has its own smaller scale (`DashboardText` in `core/designsystem/component/Dashboard.kt`, shared
+  with the People dashboard, down to 11sp), and its grids show fewer across when the
   system text size grows.
 - **Components** cover what the designs repeat: `ScreenHeader` (the logo, the account, the serif
   title and an optional back arrow), `PageHeader` (forms), `PrimaryButton` (one per screen),
