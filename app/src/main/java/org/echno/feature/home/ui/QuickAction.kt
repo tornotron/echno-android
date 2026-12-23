@@ -5,9 +5,10 @@ import androidx.annotation.StringRes
 import org.echno.R
 
 /**
- * The shortcuts on the dashboard, in the order the grid shows them. None of their workflows is built in
+ * The shortcuts on the dashboard, in the order the grid shows them. Most of their workflows aren't built in
  * the app yet: navigation opens a "Coming soon" page for each, except [ViewReports] (the Reports place of
- * the Menu) and [MoreActions] (the Menu itself). When a workflow lands, navigation sends its action there.
+ * the Menu), [ManageWorkforce] (People) and [MoreActions] (the Menu itself). When a workflow lands,
+ * navigation sends its action there.
  */
 enum class QuickAction(@param:StringRes val titleRes: Int, @param:DrawableRes val iconRes: Int) {
     MarkAttendance(R.string.home_action_attendance, R.drawable.ic_scan),

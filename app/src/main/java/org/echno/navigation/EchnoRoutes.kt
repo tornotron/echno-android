@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import org.echno.feature.home.ui.QuickAction
 import org.echno.feature.menu.ui.MenuFeature
+import org.echno.feature.people.ui.PeopleSection
 
 // Each destination is a type. Arguments become constructor properties
 // (e.g. `data class ProjectDetail(val id: Long) : NavKey`), so they are checked at compile time.
@@ -45,9 +46,9 @@ data object ProjectList : NavKey
 @Serializable
 data object Scan : NavKey
 
-/** The user's notifications: leave, approvals, low stock and the like. */
+/** The People dashboard: today's figures, leave and the way into each part of People. */
 @Serializable
-data object NotificationList : NavKey
+data object People : NavKey
 
 /** Everything else, and the account: the profile, switching organization, signing out. */
 @Serializable
@@ -68,3 +69,29 @@ data class ComingSoon(val feature: MenuFeature) : NavKey
 /** A Home quick action whose workflow isn't built yet: a "Coming soon" page for [action], opened from its tile. */
 @Serializable
 data class QuickActionComingSoon(val action: QuickAction) : NavKey
+
+/** The user's notifications (leave, approvals, low stock and the like), opened from Home's bell. */
+@Serializable
+data object NotificationList : NavKey
+
+// The parts of People, opened from its dashboard.
+
+/** The organization's employees, searchable and filtered by status. */
+@Serializable
+data object EmployeeList : NavKey
+
+/** One employee's page, opened from the employee list. */
+@Serializable
+data class EmployeeDetail(val employeeId: Long) : NavKey
+
+/** Leave requests: everyone's, those waiting for the user, or their own. */
+@Serializable
+data object LeaveRequestList : NavKey
+
+/** A part of People that isn't built yet: a "Coming soon" page for [section], opened from the dashboard. */
+@Serializable
+data class PeopleSectionComingSoon(val section: PeopleSection) : NavKey
+
+/** Inviting someone to join, until its form is built: a "Coming soon" page from the dashboard's Add Employee. */
+@Serializable
+data object AddEmployeeComingSoon : NavKey

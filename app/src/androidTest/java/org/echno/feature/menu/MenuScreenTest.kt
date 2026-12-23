@@ -27,6 +27,7 @@ class MenuScreenTest {
 
     private var profileOpens = 0
     private var projectOpens = 0
+    private var peopleOpens = 0
     private var switches = 0
     private var signOuts = 0
     private val openedFeatures = mutableListOf<MenuFeature>()
@@ -44,6 +45,7 @@ class MenuScreenTest {
                         onOpenProfile = { profileOpens++ }
                     ),
                     onOpenProjects = { projectOpens++ },
+                    onOpenPeople = { peopleOpens++ },
                     onOpenFeature = { openedFeatures += it }
                 )
             }
@@ -67,11 +69,13 @@ class MenuScreenTest {
         composeRule.onNodeWithText("Asha Menon").performClick()
         composeRule.onNodeWithText("Tornotron Builders").performClick()
         composeRule.onNodeWithText("Projects").performScrollTo().performClick()
+        composeRule.onNodeWithText("People").performScrollTo().performClick()
         composeRule.onNodeWithText("Sign Out").performScrollTo().performClick()
 
         assertEquals(1, profileOpens)
         assertEquals(1, switches)
         assertEquals(1, projectOpens)
+        assertEquals(1, peopleOpens)
         assertEquals(1, signOuts)
     }
 

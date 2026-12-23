@@ -38,6 +38,12 @@ import org.echno.feature.menu.ui.MenuScreen
 import org.echno.feature.notification.ui.NotificationListScreen
 import org.echno.feature.organization.ui.OrganizationPickerScreen
 import org.echno.feature.organization.ui.join.JoinOrganizationScreen
+import org.echno.feature.people.ui.PeopleNavigation
+import org.echno.feature.people.ui.PeopleScreen
+import org.echno.feature.people.ui.PeopleSection
+import org.echno.feature.people.ui.employees.EmployeeDetailScreen
+import org.echno.feature.people.ui.employees.EmployeeListScreen
+import org.echno.feature.people.ui.leave.LeaveRequestListScreen
 import org.echno.feature.profile.ui.ProfileScreen
 import org.echno.feature.project.ui.ProjectDetailScreen
 import org.echno.feature.project.ui.ProjectListScreen
@@ -144,7 +150,7 @@ fun EchnoNavDisplay(
                             account = account,
                             navigation =
                             HomeNavigation(
-                                onOpenNotifications = { backStack.showTopLevel(TopLevelDestination.Notifications) },
+                                onOpenNotifications = { backStack.add(NotificationList) },
                                 onOpenProjects = { backStack.showTopLevel(TopLevelDestination.Projects) },
                                 onOpenProject = { id -> backStack.add(ProjectDetail(id)) },
                                 onOpenReports = { backStack.add(ComingSoon(MenuFeature.Reports)) },
@@ -154,6 +160,7 @@ fun EchnoNavDisplay(
                                     when (action) {
                                         QuickAction.MoreActions -> backStack.showTopLevel(TopLevelDestination.Menu)
                                         QuickAction.ViewReports -> backStack.add(ComingSoon(MenuFeature.Reports))
+                                        QuickAction.ManageWorkforce -> backStack.showTopLevel(TopLevelDestination.People)
                                         else -> backStack.add(QuickActionComingSoon(action))
                                     }
                                 }
@@ -166,11 +173,11 @@ fun EchnoNavDisplay(
                     entry<Scan> {
                         ComingSoonScreen(stringResource(R.string.nav_scan), stringResource(R.string.scan_coming_soon), account)
                     }
-                    entry<NotificationList> { NotificationListScreen(account = account) }
                     entry<Menu> {
                         MenuScreen(
                             account = account,
                             onOpenProjects = { backStack.showTopLevel(TopLevelDestination.Projects) },
+                            onOpenPeople = { backStack.showTopLevel(TopLevelDestination.People) },
                             onOpenFeature = { feature -> backStack.add(ComingSoon(feature)) }
                         )
                     }
@@ -192,6 +199,55 @@ fun EchnoNavDisplay(
                     // Home quick actions not built yet. Send the action to its workflow's route when it lands.
                     entry<QuickActionComingSoon> { route ->
                         val title = stringResource(route.action.titleRes)
+                        ComingSoonScreen(
+                            title = title,
+                            message = stringResource(R.string.menu_coming_soon_message, title),
+                            account = null,
+                            onBack = { backStack.removeLastOrNull() }
+                        )
+                    }
+                    entry<People> {
+                        PeopleScreen(
+                            account = account,
+                            navigation =
+                            PeopleNavigation(
+                                onOpenSection = { section ->
+                                    backStack.add(
+                                        when (section) {
+                                            PeopleSection.Employees -> EmployeeList
+                                            PeopleSection.Leaves -> LeaveRequestList
+                                            else -> PeopleSectionComingSoon(section)
+                                        }
+                                    )
+                                },
+                                onAddEmployee = { backStack.add(AddEmployeeComingSoon) }
+                            )
+                        )
+                    }
+                    entry<NotificationList> { NotificationListScreen(onBack = { backStack.removeLastOrNull() }) }
+                    entry<EmployeeList> {
+                        EmployeeListScreen(
+                            onBack = { backStack.removeLastOrNull() },
+                            onOpenEmployee = { id -> backStack.add(EmployeeDetail(id)) }
+                        )
+                    }
+                    entry<EmployeeDetail> { route ->
+                        EmployeeDetailScreen(employeeId = route.employeeId, onBack = { backStack.removeLastOrNull() })
+                    }
+                    entry<LeaveRequestList> { LeaveRequestListScreen(onBack = { backStack.removeLastOrNull() }) }
+                    // Parts of People not built yet. Send the section to its own route when it lands.
+                    entry<PeopleSectionComingSoon> { route ->
+                        val title = stringResource(route.section.titleRes)
+                        ComingSoonScreen(
+                            title = title,
+                            message = stringResource(R.string.menu_coming_soon_message, title),
+                            account = null,
+                            subtitle = stringResource(route.section.descriptionRes),
+                            onBack = { backStack.removeLastOrNull() }
+                        )
+                    }
+                    entry<AddEmployeeComingSoon> {
+                        val title = stringResource(R.string.people_add_employee)
                         ComingSoonScreen(
                             title = title,
                             message = stringResource(R.string.menu_coming_soon_message, title),

@@ -19,9 +19,9 @@ class TopLevelDestinationTest {
     fun `switching sections replaces the one on top of Home`() {
         val backStack = mutableListOf<NavKey>(Home, ProjectList)
 
-        backStack.showTopLevel(TopLevelDestination.Notifications)
+        backStack.showTopLevel(TopLevelDestination.People)
 
-        assertEquals(listOf(Home, NotificationList), backStack)
+        assertEquals(listOf(Home, People), backStack)
     }
 
     @Test

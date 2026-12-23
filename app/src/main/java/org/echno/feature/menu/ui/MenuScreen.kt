@@ -68,12 +68,20 @@ import org.echno.feature.profile.ui.initials
 fun MenuScreen(
     account: AccountActions,
     onOpenProjects: () -> Unit,
+    onOpenPeople: () -> Unit,
     onOpenFeature: (MenuFeature) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MenuViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    MenuContent(uiState = uiState, account = account, onOpenProjects = onOpenProjects, onOpenFeature = onOpenFeature, modifier = modifier)
+    MenuContent(
+        uiState = uiState,
+        account = account,
+        onOpenProjects = onOpenProjects,
+        onOpenPeople = onOpenPeople,
+        onOpenFeature = onOpenFeature,
+        modifier = modifier
+    )
 }
 
 /**
@@ -87,6 +95,7 @@ fun MenuContent(
     uiState: MenuUiState,
     account: AccountActions,
     onOpenProjects: () -> Unit,
+    onOpenPeople: () -> Unit,
     onOpenFeature: (MenuFeature) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -123,7 +132,7 @@ fun MenuContent(
                 MenuGroup.entries.forEachIndexed { index, group ->
                     if (index > 0) GroupRule()
                     GroupLabel(stringResource(group.labelRes))
-                    // Projects is built, so it leads its group and opens the real section.
+                    // Projects and People are built, so they lead their group and open the real screens.
                     if (group == MenuGroup.Workspace) {
                         MenuRow(
                             painterResource(R.drawable.ic_projects),
@@ -131,6 +140,13 @@ fun MenuContent(
                             stringResource(R.string.menu_projects_description),
                             tone = MenuTone.Info,
                             onClick = onOpenProjects
+                        )
+                        MenuRow(
+                            painterResource(R.drawable.ic_people),
+                            stringResource(R.string.menu_people),
+                            stringResource(R.string.menu_people_description),
+                            tone = MenuTone.Info,
+                            onClick = onOpenPeople
                         )
                     }
                     MenuFeature.inGroup(group).forEach { feature ->
@@ -413,17 +429,17 @@ private val previewAccount = AccountActions(canSwitchOrganization = true, onSwit
 @Preview(name = "Dark", showSystemUi = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun MenuPreview() {
-    EchnoTheme { MenuContent(previewState, previewAccount, onOpenProjects = {}, onOpenFeature = {}) }
+    EchnoTheme { MenuContent(previewState, previewAccount, onOpenProjects = {}, onOpenPeople = {}, onOpenFeature = {}) }
 }
 
 @Preview(name = "Narrow, loading", showSystemUi = true, device = "spec:width=360dp,height=740dp,dpi=420")
 @Composable
 private fun MenuLoadingPreview() {
-    EchnoTheme { MenuContent(MenuUiState(), previewAccount, onOpenProjects = {}, onOpenFeature = {}) }
+    EchnoTheme { MenuContent(MenuUiState(), previewAccount, onOpenProjects = {}, onOpenPeople = {}, onOpenFeature = {}) }
 }
 
 @TabletPreviews
 @Composable
 private fun MenuTabletPreview() {
-    EchnoTheme { MenuContent(previewState, previewAccount, onOpenProjects = {}, onOpenFeature = {}) }
+    EchnoTheme { MenuContent(previewState, previewAccount, onOpenProjects = {}, onOpenPeople = {}, onOpenFeature = {}) }
 }

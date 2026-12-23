@@ -12,7 +12,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.time.LocalDateTime
 import org.echno.core.designsystem.theme.EchnoTheme
 import org.echno.core.network.AppError
-import org.echno.core.ui.AccountActions
 import org.echno.core.ui.LayoutWidth
 import org.echno.feature.notification.domain.Notification
 import org.echno.feature.notification.domain.NotificationKind
@@ -73,7 +72,7 @@ class NotificationListContentTest {
                         onMarkAllRead = { markAllRequests++ },
                         onDismissNotice = { dismissals++ }
                     ),
-                    account = AccountActions.None,
+                    onBack = {},
                     now = now,
                     layoutWidth = LayoutWidth.Compact
                 )

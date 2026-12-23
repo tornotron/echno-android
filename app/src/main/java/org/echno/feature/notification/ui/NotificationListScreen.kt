@@ -64,8 +64,6 @@ import org.echno.core.designsystem.component.TagTone
 import org.echno.core.designsystem.component.cardBorder
 import org.echno.core.designsystem.theme.EchnoTheme
 import org.echno.core.network.AppError
-import org.echno.core.ui.AccountActions
-import org.echno.core.ui.AccountMenu
 import org.echno.core.ui.LayoutWidth
 import org.echno.core.ui.TabletPreviews
 import org.echno.core.ui.currentLayoutWidth
@@ -75,7 +73,7 @@ import org.echno.feature.notification.domain.NotificationKind
 import org.echno.feature.notification.domain.NotificationSubject
 
 @Composable
-fun NotificationListScreen(account: AccountActions, modifier: Modifier = Modifier, viewModel: NotificationListViewModel = hiltViewModel()) {
+fun NotificationListScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: NotificationListViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     NotificationListContent(
         uiState = uiState,
@@ -89,7 +87,7 @@ fun NotificationListScreen(account: AccountActions, modifier: Modifier = Modifie
             onMarkAllRead = viewModel::markAllAsRead,
             onDismissNotice = viewModel::dismissNotice
         ),
-        account = account,
+        onBack = onBack,
         modifier = modifier
     )
 }
@@ -119,7 +117,7 @@ data class NotificationListActions(
 fun NotificationListContent(
     uiState: NotificationListUiState,
     actions: NotificationListActions,
-    account: AccountActions,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
     now: LocalDateTime = remember(uiState) { LocalDateTime.now() },
     layoutWidth: LayoutWidth = currentLayoutWidth()
@@ -131,7 +129,7 @@ fun NotificationListContent(
                 stringResource(R.string.nav_notifications),
                 modifier = Modifier.widthIn(max = maxWidth),
                 subtitle = uiState.unreadCount?.let { unreadSummary(it) },
-                actions = { AccountMenu(account) }
+                onBack = onBack
             ) {
                 FilterRow(uiState, actions)
             }
@@ -486,7 +484,7 @@ private val previewState =
 @Composable
 private fun NotificationListPreview() {
     EchnoTheme {
-        NotificationListContent(previewState, NotificationListActions.None, AccountActions.None, now = previewNow)
+        NotificationListContent(previewState, NotificationListActions.None, onBack = {}, now = previewNow)
     }
 }
 
@@ -501,7 +499,7 @@ private fun NotificationListNoticePreview() {
                 notice = NotificationNotice.MarkReadFailed(AppError.Network)
             ),
             NotificationListActions.None,
-            AccountActions.None,
+            onBack = {},
             now = previewNow
         )
     }
@@ -514,7 +512,7 @@ private fun NotificationListEmptyPreview() {
         NotificationListContent(
             NotificationListUiState(feed = NotificationFeed.Loaded(emptyList(), canLoadMore = false), unreadCount = 0),
             NotificationListActions.None,
-            AccountActions.None,
+            onBack = {},
             now = previewNow
         )
     }
@@ -527,7 +525,7 @@ private fun NotificationListNoInboxPreview() {
         NotificationListContent(
             NotificationListUiState(feed = NotificationFeed.Error(AppError.Forbidden(null))),
             NotificationListActions.None,
-            AccountActions.None,
+            onBack = {},
             now = previewNow
         )
     }
@@ -540,7 +538,7 @@ private fun NotificationListTabletPreview() {
         NotificationListContent(
             previewState,
             NotificationListActions.None,
-            AccountActions.None,
+            onBack = {},
             now = previewNow,
             layoutWidth = LayoutWidth.Expanded
         )

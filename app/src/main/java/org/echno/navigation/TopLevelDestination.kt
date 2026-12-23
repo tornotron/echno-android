@@ -19,7 +19,7 @@ enum class TopLevelDestination(
     Home(org.echno.navigation.Home, R.drawable.ic_home, R.string.nav_home),
     Projects(ProjectList, R.drawable.ic_projects, R.string.nav_projects),
     Scan(org.echno.navigation.Scan, R.drawable.ic_scan, R.string.nav_scan, raised = true),
-    Notifications(NotificationList, R.drawable.ic_notifications, R.string.nav_notifications),
+    People(org.echno.navigation.People, R.drawable.ic_people, R.string.nav_people),
     Menu(org.echno.navigation.Menu, R.drawable.ic_menu, R.string.nav_menu);
 
     companion object {

@@ -28,7 +28,6 @@ enum class MenuFeature(
     val tone: MenuTone,
     val group: MenuGroup?
 ) {
-    People(R.string.menu_people, R.string.menu_people_description, R.drawable.ic_people, MenuTone.Info, MenuGroup.Workspace),
     Assets(R.string.menu_assets, R.string.menu_assets_description, R.drawable.ic_assets, MenuTone.Warning, MenuGroup.Workspace),
     Materials(R.string.menu_materials, R.string.menu_materials_description, R.drawable.ic_materials, MenuTone.Info, MenuGroup.Workspace),
     Procurement(
