@@ -1,0 +1,20 @@
+<!-- A heart with a pulse: sick leave.
+     Stroke icon drawn on a 24-unit grid; Compose's Icon tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12,20s-7,-4.4 -8.6,-9.2C2.3,7.4 4.4,4.5 7.5,4.5c1.9,0 3.4,1.1 4.5,2.6c1.1,-1.5 2.6,-2.6 4.5,-2.6c3.1,0 5.2,2.9 4.1,6.3C19,15.6 12,20 12,20z"
+        android:strokeWidth="2"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M6.5,12h3l1.5,-2.5l2,5l1.5,-2.5h3"
+        android:strokeWidth="2"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

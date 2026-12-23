@@ -99,6 +99,7 @@
     <string name="nav_home">Home</string>
     <string name="nav_projects">Projects</string>
     <string name="nav_scan">Scan</string>
+    <string name="nav_people">People</string>
     <string name="nav_notifications">Notifications</string>
     <string name="nav_menu">Menu</string>
     <string name="coming_soon_title">Coming soon</string>
@@ -414,6 +415,164 @@
     <string name="profile_action_email">Email</string>
     <string name="profile_call_description">Call %1$s</string>
     <string name="profile_email_description">Email %1$s</string>
+
+    <!-- People: the dashboard, the employee directory and the leave list -->
+    <string name="people_title">People</string>
+    <string name="people_subtitle">Manage employees, attendance, leaves</string>
+    <string name="people_add_employee">Add Employee</string>
+    <string name="people_section_picker">%1$s, choose a section</string>
+    <string name="people_refresh_failed">Couldn\'t refresh everything. Some figures are from earlier.</string>
+    <string name="people_value_missing">–</string>
+    <string name="people_chip_no_access">No access</string>
+    <string name="people_chip_failed">Not loaded</string>
+    <string name="people_chip_day_off">Day off</string>
+
+    <string name="people_section_employees">Employees</string>
+    <string name="people_section_employees_description">Everyone in the organization, their work and status</string>
+    <string name="people_section_attendance">Attendance</string>
+    <string name="people_section_attendance_description">Check-ins, attendance history and approvals</string>
+    <string name="people_section_leaves">Leaves</string>
+    <string name="people_section_leaves_description">Leave requests, approvals and balances</string>
+    <string name="people_section_organisation">Organisation</string>
+    <string name="people_section_organisation_description">Reporting lines and departments</string>
+    <string name="people_section_roles">Roles &amp; Permissions</string>
+    <string name="people_section_roles_description">Who can see and do what</string>
+    <string name="people_section_contracts">Contracts</string>
+    <string name="people_section_contracts_description">Employment contracts and renewals</string>
+    <string name="people_section_training">Training</string>
+    <string name="people_section_training_description">Training programmes and certificates</string>
+    <string name="people_section_reports">Workforce Reports</string>
+    <string name="people_section_reports_description">Headcount, attendance and leave reports</string>
+
+    <string name="people_dashboard_error_title">Couldn\'t load today\'s figures</string>
+    <string name="people_dashboard_no_access">Today\'s figures are for members of this organization.</string>
+    <string name="people_scope_projects">On site and attendance cover the projects you manage.</string>
+    <string name="people_stat_total">Total Employees</string>
+    <string name="people_stat_on_site">On Site</string>
+    <string name="people_stat_not_checked_in">Not Checked In</string>
+    <string name="people_stat_on_leave">On Leave</string>
+    <plurals name="people_stat_active">
+        <item quantity="one">%d active</item>
+        <item quantity="other">%d active</item>
+    </plurals>
+    <plurals name="people_stat_off_site">
+        <item quantity="one">%d off site</item>
+        <item quantity="other">%d off site</item>
+    </plurals>
+    <plurals name="people_stat_half_day">
+        <item quantity="one">%d half day</item>
+        <item quantity="other">%d half day</item>
+    </plurals>
+
+    <string name="people_overview_title">Workforce Overview</string>
+    <string name="people_overview_employees">Employees</string>
+    <string name="people_overview_site">Site Workforce</string>
+    <string name="people_overview_office">Office Staff</string>
+    <string name="people_overview_contractors">Contractors</string>
+    <string name="people_overview_others">Others</string>
+    <string name="people_overview_description">%1$s employees. The split by workforce is coming soon.</string>
+
+    <string name="people_attendance_title">Today\'s Attendance</string>
+    <string name="people_attendance_your_projects">Your projects</string>
+    <string name="people_attendance_percent">%1$s%%</string>
+    <string name="people_attendance_present">Present (%1$s / %2$s)</string>
+    <string name="people_attendance_non_working">Not a working day</string>
+    <string name="people_attendance_none_expected">No one is expected today</string>
+    <string name="people_attendance_vs_last_week">%1$s%% vs. last week</string>
+    <string name="people_attendance_up">Up %1$s percentage points on the same day last week</string>
+    <string name="people_attendance_down">Down %1$s percentage points on the same day last week</string>
+    <string name="people_attendance_same">The same as the same day last week</string>
+    <string name="people_attendance_trend_description">Last %1$d working days: %2$s</string>
+    <string name="people_attendance_trend_day">%1$s %2$s%%</string>
+    <string name="people_attendance_trend_day_none">%1$s no figure</string>
+    <string name="people_attendance_no_access">Attendance figures aren\'t part of your role.</string>
+
+    <string name="people_leave_title_all">Leave Requests</string>
+    <string name="people_leave_title_awaiting">Awaiting Your Approval</string>
+    <string name="people_leave_title_mine">My Leave Requests</string>
+    <string name="people_leave_view_all">View All</string>
+    <string name="people_leave_empty_all">No leave requests yet.</string>
+    <string name="people_leave_empty_awaiting">Nothing is waiting for your approval.</string>
+    <string name="people_leave_empty_mine">You haven\'t requested leave yet.</string>
+    <string name="people_leave_error_title">Couldn\'t load leave requests</string>
+    <string name="people_leave_no_access">Leave isn\'t part of your role.</string>
+    <string name="people_leave_status_draft">Draft</string>
+    <string name="people_leave_status_pending">Pending</string>
+    <string name="people_leave_status_approved">Approved</string>
+    <string name="people_leave_status_rejected">Rejected</string>
+    <string name="people_leave_status_cancelled">Cancelled</string>
+    <string name="people_leave_status_withdrawn">Withdrawn</string>
+    <string name="people_leave_type_unknown">Leave</string>
+    <string name="people_leave_detail">%1$s · %2$s</string>
+    <plurals name="people_leave_days">
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+    <string name="people_leave_waiting_for">Waiting for %1$s</string>
+
+    <string name="people_balance_title">Leave Balance</string>
+    <string name="people_balance_this_year">(This Year)</string>
+    <string name="people_balance_value">%1$s / %2$s days</string>
+    <string name="people_balance_description">%1$s: %2$s of %3$s days used</string>
+    <string name="people_balance_empty">No leave policies apply to you yet.</string>
+    <string name="people_balance_no_record">Leave balances are kept for employees of this organization.</string>
+    <string name="people_balance_error">Couldn\'t load your leave balance. %1$s</string>
+
+    <string name="people_employees_subtitle">Everyone in the organization</string>
+    <string name="people_employees_search">Search by name</string>
+    <string name="people_employees_clear_search">Clear search</string>
+    <string name="people_employees_filter_all">All</string>
+    <plurals name="people_employees_count">
+        <item quantity="one">%d employee</item>
+        <item quantity="other">%d employees</item>
+    </plurals>
+    <string name="people_employees_empty_title">No employees found</string>
+    <string name="people_employees_empty_filtered">Try another name or status.</string>
+    <string name="people_employees_empty_message">People who join the organization will appear here.</string>
+    <string name="people_employees_error_title">Couldn\'t load employees</string>
+    <string name="people_employees_no_access_title">Not part of your role</string>
+    <string name="people_employees_no_access_message">Your role doesn\'t include the organization\'s employee directory.</string>
+    <string name="people_employees_load_more_error">Couldn\'t load more employees. %1$s</string>
+    <string name="people_employee_action_view">View Details</string>
+    <string name="people_status_active">Active</string>
+    <string name="people_status_probation">Probation</string>
+    <string name="people_status_on_leave">On Leave</string>
+    <string name="people_status_suspended">Suspended</string>
+    <string name="people_status_inactive">Inactive</string>
+    <string name="people_status_resigned">Resigned</string>
+    <string name="people_status_terminated">Terminated</string>
+
+    <string name="people_employee_error_title">Couldn\'t load this employee</string>
+    <string name="people_employee_section_work">Work</string>
+    <string name="people_employee_section_contact">Contact</string>
+    <string name="people_employee_section_about">About</string>
+    <string name="people_employee_designation">Designation</string>
+    <string name="people_employee_department">Department</string>
+    <string name="people_employee_code">Employee ID</string>
+    <string name="people_employee_joined">Joined</string>
+    <string name="people_employee_manager">Reports To</string>
+    <string name="people_employee_email">Email</string>
+    <string name="people_employee_phone">Phone</string>
+    <string name="people_employee_gender">Gender</string>
+    <string name="people_employee_blood_group">Blood Group</string>
+    <string name="people_employee_qualification">Qualification</string>
+    <string name="people_employee_experience">Experience</string>
+    <plurals name="people_employee_experience_years">
+        <item quantity="one">%d Year</item>
+        <item quantity="other">%d Years</item>
+    </plurals>
+    <string name="people_employee_skills">Skills</string>
+    <string name="people_employee_call">Call</string>
+    <string name="people_employee_email_action">Email</string>
+    <string name="people_employee_call_description">Call %1$s</string>
+    <string name="people_employee_email_description">Email %1$s</string>
+    <string name="people_employee_nothing_more">No other details are recorded for this employee.</string>
+
+    <string name="people_leave_list_subtitle">Leave requests and approvals</string>
+    <string name="people_leave_tab_all">Everyone</string>
+    <string name="people_leave_tab_awaiting">Awaiting Me</string>
+    <string name="people_leave_tab_mine">Mine</string>
+    <string name="people_leave_list_load_more_error">Couldn\'t load more requests. %1$s</string>
 
     <!-- Errors (core/ui/AppErrorMessage.kt) -->
     <string name="error_title_default">Something went wrong</string>
