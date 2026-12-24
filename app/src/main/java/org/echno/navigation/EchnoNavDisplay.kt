@@ -21,12 +21,20 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import java.time.LocalDate
 import org.echno.R
 import org.echno.core.auth.SessionState
 import org.echno.core.ui.AccountActions
 import org.echno.core.ui.ComingSoonScreen
 import org.echno.core.ui.LayoutWidth
 import org.echno.core.ui.currentLayoutWidth
+import org.echno.feature.attendance.ui.approvals.AttendanceApprovalsScreen
+import org.echno.feature.attendance.ui.history.MyAttendanceScreen
+import org.echno.feature.attendance.ui.mark.AttendanceTab
+import org.echno.feature.attendance.ui.mark.MarkAttendanceScreen
+import org.echno.feature.attendance.ui.overview.AttendanceNavigation
+import org.echno.feature.attendance.ui.overview.AttendanceOverviewScreen
+import org.echno.feature.attendance.ui.team.TeamAttendanceScreen
 import org.echno.feature.auth.ui.register.RegisterScreen
 import org.echno.feature.auth.ui.welcome.WelcomeNotice
 import org.echno.feature.auth.ui.welcome.WelcomeScreen
@@ -161,6 +169,7 @@ fun EchnoNavDisplay(
                                         QuickAction.MoreActions -> backStack.showTopLevel(TopLevelDestination.Menu)
                                         QuickAction.ViewReports -> backStack.add(ComingSoon(MenuFeature.Reports))
                                         QuickAction.ManageWorkforce -> backStack.showTopLevel(TopLevelDestination.People)
+                                        QuickAction.MarkAttendance -> backStack.add(MarkAttendance())
                                         else -> backStack.add(QuickActionComingSoon(action))
                                     }
                                 }
@@ -216,6 +225,7 @@ fun EchnoNavDisplay(
                                         when (section) {
                                             PeopleSection.Employees -> EmployeeList
                                             PeopleSection.Leaves -> LeaveRequestList
+                                            PeopleSection.Attendance -> AttendanceOverview
                                             else -> PeopleSectionComingSoon(section)
                                         }
                                     )
@@ -235,6 +245,34 @@ fun EchnoNavDisplay(
                         EmployeeDetailScreen(employeeId = route.employeeId, onBack = { backStack.removeLastOrNull() })
                     }
                     entry<LeaveRequestList> { LeaveRequestListScreen(onBack = { backStack.removeLastOrNull() }) }
+                    entry<AttendanceOverview> {
+                        AttendanceOverviewScreen(
+                            navigation =
+                            AttendanceNavigation(
+                                onBack = { backStack.removeLastOrNull() },
+                                onMark = { backStack.add(MarkAttendance()) },
+                                onRequest = { backStack.add(MarkAttendance(tab = AttendanceTab.Request)) },
+                                onOpenHistory = { backStack.add(MyAttendance) },
+                                onOpenApprovals = { backStack.add(AttendanceApprovals) },
+                                onOpenTeam = { backStack.add(TeamAttendance) }
+                            )
+                        )
+                    }
+                    entry<MarkAttendance> { route ->
+                        MarkAttendanceScreen(
+                            startTab = route.tab,
+                            requestDate = route.requestEpochDay?.let { LocalDate.ofEpochDay(it) },
+                            onBack = { backStack.removeLastOrNull() }
+                        )
+                    }
+                    entry<MyAttendance> {
+                        MyAttendanceScreen(
+                            onBack = { backStack.removeLastOrNull() },
+                            onRequestCorrection = { date -> backStack.add(MarkAttendance(AttendanceTab.Request, date.toEpochDay())) }
+                        )
+                    }
+                    entry<AttendanceApprovals> { AttendanceApprovalsScreen(onBack = { backStack.removeLastOrNull() }) }
+                    entry<TeamAttendance> { TeamAttendanceScreen(onBack = { backStack.removeLastOrNull() }) }
                     // Parts of People not built yet. Send the section to its own route when it lands.
                     entry<PeopleSectionComingSoon> { route ->
                         val title = stringResource(route.section.titleRes)

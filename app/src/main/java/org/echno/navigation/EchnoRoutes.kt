@@ -2,6 +2,7 @@ package org.echno.navigation
 
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
+import org.echno.feature.attendance.ui.mark.AttendanceTab
 import org.echno.feature.home.ui.QuickAction
 import org.echno.feature.menu.ui.MenuFeature
 import org.echno.feature.people.ui.PeopleSection
@@ -95,3 +96,28 @@ data class PeopleSectionComingSoon(val section: PeopleSection) : NavKey
 /** Inviting someone to join, until its form is built: a "Coming soon" page from the dashboard's Add Employee. */
 @Serializable
 data object AddEmployeeComingSoon : NavKey
+
+// Attendance, a part of People.
+
+/** The Attendance section: today so far, marking and requesting, and the way to the month and approvals. */
+@Serializable
+data object AttendanceOverview : NavKey
+
+/**
+ * Mark Attendance, or Request Attendance with [tab]. [requestEpochDay] pre-fills the request's date (a day
+ * from the month that needs correcting).
+ */
+@Serializable
+data class MarkAttendance(val tab: AttendanceTab = AttendanceTab.Mark, val requestEpochDay: Long? = null) : NavKey
+
+/** The user's month, day by day. */
+@Serializable
+data object MyAttendance : NavKey
+
+/** Off-site days and correction requests waiting on the user. */
+@Serializable
+data object AttendanceApprovals : NavKey
+
+/** Everyone's day at a project. */
+@Serializable
+data object TeamAttendance : NavKey

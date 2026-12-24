@@ -6,7 +6,7 @@ import org.echno.R
 
 /**
  * The parts of the People module, in the order the section menu lists them. Navigation decides what each
- * opens: Employees and Leaves have their screens; the others open a "Coming soon" page until the backend
+ * opens: Employees, Attendance and Leaves have their screens; the others open a "Coming soon" page until the backend
  * and the app have them (roles and permissions, contracts, training and reports have no backend yet).
  */
 enum class PeopleSection(

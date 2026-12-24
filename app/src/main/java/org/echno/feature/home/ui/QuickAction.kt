@@ -7,7 +7,7 @@ import org.echno.R
 /**
  * The shortcuts on the dashboard, in the order the grid shows them. Most of their workflows aren't built in
  * the app yet: navigation opens a "Coming soon" page for each, except [ViewReports] (the Reports place of
- * the Menu), [ManageWorkforce] (People) and [MoreActions] (the Menu itself). When a workflow lands,
+ * the Menu), [ManageWorkforce] (People), [MarkAttendance] (Mark Attendance) and [MoreActions] (the Menu itself). When a workflow lands,
  * navigation sends its action there.
  */
 enum class QuickAction(@param:StringRes val titleRes: Int, @param:DrawableRes val iconRes: Int) {
