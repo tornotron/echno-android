@@ -172,6 +172,20 @@ employee directory (search and status filter, then a read-only page per employee
 the other parts of People and the split by workforce are "Coming soon" because the
 backend has none of them yet. The dashboard reloads quietly after a minute away, like Home.
 
+**Attendance** (`feature/attendance`) is the Attendance part of People, also opened straight to Mark
+Attendance by Home's quick action. Marking is for today only, at the device's time: check in, a lunch break
+(where the project's settings allow a second cycle) and check out, each a multipart post (`data` JSON plus
+the photo). The site photo is taken live with CameraX (no gallery), saved upright, scaled and compressed in
+the cache, and deleted once sent. The position comes from Google's fused location provider, and the
+platform geocoder names the place. Away from the site the backend answers 422 "Geofence Exception Reason
+Required" with the distance; the repository reads a copy of that body and asks for a reason, then sends the
+same punch again with it. A role with `team:create` beyond its own records can mark someone on the
+project's team, from inside the site and without a photo. Past days go through Request Attendance
+(`request-by-date`); My Attendance shows the month's calendar and summary; Approvals lists the off-site days
+waiting on the user and, with `leave-regularisation:edit`, correction requests; Team Attendance shows a
+project's day for a role that reads attendance across the organization. Camera and location permissions are
+asked for only on Mark Attendance.
+
 New modules (materials, inspections…) are reached from Menu. Each one not built yet is a `MenuFeature`: its row (or the
 Settings gear) pushes the `ComingSoon` route, a `ComingSoonScreen` with a back arrow. When a module
 lands, remove it from `MenuFeature` and give its row the module's own route in `MenuScreen`.
