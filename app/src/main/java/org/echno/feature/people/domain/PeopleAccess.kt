@@ -30,8 +30,21 @@ data class PeopleAccess(val organizationId: Long?, val employeeId: Long?, val gr
     /** Can read every leave request in the organization, not only their own and those waiting on them. */
     val canReadAllLeave: Boolean get() = acrossOrganization(LEAVE_READ)
 
+    /** Can mark attendance for other people: across the organization, or on the projects they are on. */
+    val canMarkForOthers: Boolean
+        get() = grants[TEAM_CREATE].orEmpty().any { it == AccessScope.All || it == AccessScope.AssignedProjects }
+
+    /** Can decide other people's requests to correct their attendance. */
+    val canReviewCorrections: Boolean get() = grants[REGULARISATION_EDIT].orEmpty().isNotEmpty()
+
+    /** Can read everyone's attendance at a project for a day. */
+    val canSeeProjectDay: Boolean get() = acrossOrganization(TEAM_READ)
+
     companion object {
         const val TEAM_INVITE = "team:invite"
+        const val TEAM_CREATE = "team:create"
+        const val TEAM_READ = "team:read"
         const val LEAVE_READ = "leave:read"
+        const val REGULARISATION_EDIT = "leave-regularisation:edit"
     }
 }
