@@ -55,6 +55,10 @@ import org.echno.feature.people.ui.leave.LeaveRequestListScreen
 import org.echno.feature.profile.ui.ProfileScreen
 import org.echno.feature.project.ui.ProjectDetailScreen
 import org.echno.feature.project.ui.ProjectListScreen
+import org.echno.feature.roles.ui.detail.RoleDetailScreen
+import org.echno.feature.roles.ui.form.RoleFormScreen
+import org.echno.feature.roles.ui.list.RolesScreen
+import org.echno.feature.roles.ui.user.UserAccessScreen
 import org.echno.feature.splash.ui.SplashScreen
 
 /**
@@ -226,7 +230,7 @@ fun EchnoNavDisplay(
                                             PeopleSection.Employees -> EmployeeList
                                             PeopleSection.Leaves -> LeaveRequestList
                                             PeopleSection.Attendance -> AttendanceOverview
-                                            else -> PeopleSectionComingSoon(section)
+                                            PeopleSection.RolesPermissions -> RoleList
                                         }
                                     )
                                 },
@@ -242,7 +246,11 @@ fun EchnoNavDisplay(
                         )
                     }
                     entry<EmployeeDetail> { route ->
-                        EmployeeDetailScreen(employeeId = route.employeeId, onBack = { backStack.removeLastOrNull() })
+                        EmployeeDetailScreen(
+                            employeeId = route.employeeId,
+                            onBack = { backStack.removeLastOrNull() },
+                            onManageRoles = { backStack.add(UserAccess(route.employeeId)) }
+                        )
                     }
                     entry<LeaveRequestList> { LeaveRequestListScreen(onBack = { backStack.removeLastOrNull() }) }
                     entry<AttendanceOverview> {
@@ -273,16 +281,24 @@ fun EchnoNavDisplay(
                     }
                     entry<AttendanceApprovals> { AttendanceApprovalsScreen(onBack = { backStack.removeLastOrNull() }) }
                     entry<TeamAttendance> { TeamAttendanceScreen(onBack = { backStack.removeLastOrNull() }) }
-                    // Parts of People not built yet. Send the section to its own route when it lands.
-                    entry<PeopleSectionComingSoon> { route ->
-                        val title = stringResource(route.section.titleRes)
-                        ComingSoonScreen(
-                            title = title,
-                            message = stringResource(R.string.menu_coming_soon_message, title),
-                            account = null,
-                            subtitle = stringResource(route.section.descriptionRes),
-                            onBack = { backStack.removeLastOrNull() }
+                    entry<RoleList> {
+                        RolesScreen(
+                            onBack = { backStack.removeLastOrNull() },
+                            onNewRole = { backStack.add(RoleForm()) },
+                            onOpenRole = { id -> backStack.add(RoleDetail(id)) },
+                            onOpenUser = { id -> backStack.add(UserAccess(id)) }
                         )
+                    }
+                    entry<RoleDetail> { route ->
+                        RoleDetailScreen(
+                            roleId = route.roleId,
+                            onBack = { backStack.removeLastOrNull() },
+                            onEdit = { backStack.add(RoleForm(route.roleId)) }
+                        )
+                    }
+                    entry<RoleForm> { route -> RoleFormScreen(roleId = route.roleId, onClose = { backStack.removeLastOrNull() }) }
+                    entry<UserAccess> { route ->
+                        UserAccessScreen(employeeId = route.employeeId, onClose = { backStack.removeLastOrNull() })
                     }
                     entry<AddEmployeeComingSoon> {
                         val title = stringResource(R.string.people_add_employee)

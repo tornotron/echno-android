@@ -64,7 +64,11 @@ class PeopleContentTest {
             pendingLeaveApprovals = 0
         )
     private val admin =
-        PeopleAccess(organizationId = 5, employeeId = 1, grants = mapOf(PeopleAccess.TEAM_INVITE to setOf(AccessScope.All)))
+        PeopleAccess(
+            organizationId = 5,
+            employeeId = 1,
+            grants = mapOf(PeopleAccess.TEAM_INVITE to setOf(AccessScope.All), PeopleAccess.ACCESS_READ to setOf(AccessScope.All))
+        )
     private val loaded =
         PeopleUiState(
             dashboard = Stat.Ready(dashboard),
@@ -144,6 +148,16 @@ class PeopleContentTest {
         show(loaded.copy(access = Stat.Ready(admin.copy(grants = emptyMap()))))
 
         assertTrue(composeRule.onAllNodesWithText("Add Employee").fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun rolesAreListedOnlyForThoseWhoCanReadThem() {
+        show(loaded.copy(access = Stat.Ready(admin.copy(grants = emptyMap()))))
+
+        composeRule.onNodeWithContentDescription("Employees, choose a section").performClick()
+
+        composeRule.onNodeWithText("Leaves").assertIsDisplayed()
+        assertTrue(composeRule.onAllNodesWithText("Roles & Permissions").fetchSemanticsNodes().isEmpty())
     }
 
     @Test

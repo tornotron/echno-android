@@ -3,11 +3,11 @@ package org.echno.feature.people.ui
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import org.echno.R
+import org.echno.feature.people.domain.PeopleAccess
 
 /**
  * The parts of the People module, in the order the section menu lists them. Navigation decides what each
- * opens: Employees, Attendance and Leaves have their screens; Roles & Permissions opens a "Coming soon" page until the
- * backend and the app have it.
+ * opens. Roles & Permissions is listed only for those who may read it ([PeopleAccess.canSeeRoles]).
  */
 enum class PeopleSection(
     @param:StringRes val titleRes: Int,

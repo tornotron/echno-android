@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -33,6 +34,7 @@ import org.echno.core.designsystem.component.DetailCard
 import org.echno.core.designsystem.component.DetailRow
 import org.echno.core.designsystem.component.ErrorState
 import org.echno.core.designsystem.component.LoadingState
+import org.echno.core.designsystem.component.OutlineButton
 import org.echno.core.designsystem.component.RowActionButton
 import org.echno.core.designsystem.component.ScreenHeader
 import org.echno.core.designsystem.component.SectionHeader
@@ -53,23 +55,32 @@ import org.echno.feature.people.ui.tone
 fun EmployeeDetailScreen(
     employeeId: Long,
     onBack: () -> Unit,
+    onManageRoles: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EmployeeDetailViewModel =
         hiltViewModel<EmployeeDetailViewModel, EmployeeDetailViewModel.Factory>(creationCallback = { it.create(employeeId) })
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    EmployeeDetailContent(uiState = uiState, onBack = onBack, onRetry = viewModel::retry, modifier = modifier)
+    EmployeeDetailContent(
+        uiState = uiState,
+        onBack = onBack,
+        onRetry = viewModel::retry,
+        onManageRoles = onManageRoles,
+        modifier = modifier
+    )
 }
 
 /**
  * One employee: who they are and their status, then their work, how to reach them (with Call and Email
- * where the device can), and about them. Only what is recorded is shown.
+ * where the device can), and about them. Only what is recorded is shown. Manage Roles is for those who may
+ * open Roles & Permissions.
  */
 @Composable
 fun EmployeeDetailContent(
     uiState: EmployeeDetailUiState,
     onBack: () -> Unit,
     onRetry: () -> Unit,
+    onManageRoles: () -> Unit,
     modifier: Modifier = Modifier,
     contacts: ContactLauncher = rememberContactLauncher()
 ) {
@@ -86,7 +97,8 @@ fun EmployeeDetailContent(
                             message = stringResource(uiState.error.messageRes()),
                             onRetry = onRetry
                         )
-                    is EmployeeDetailUiState.Loaded -> EmployeeDetails(uiState.detail, contacts)
+                    is EmployeeDetailUiState.Loaded ->
+                        EmployeeDetails(uiState.detail, contacts, onManageRoles.takeIf { uiState.canSeeRoles })
                 }
             }
         }
@@ -94,7 +106,7 @@ fun EmployeeDetailContent(
 }
 
 @Composable
-private fun EmployeeDetails(detail: EmployeeDetail, contacts: ContactLauncher) {
+private fun EmployeeDetails(detail: EmployeeDetail, contacts: ContactLauncher, onManageRoles: (() -> Unit)?) {
     Column(
         Modifier
             .fillMaxSize()
@@ -105,6 +117,15 @@ private fun EmployeeDetails(detail: EmployeeDetail, contacts: ContactLauncher) {
     ) {
         Column(Modifier.widthIn(max = MaxWidth).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             IdentityCard(detail.employee)
+            if (onManageRoles != null) {
+                OutlineButton(
+                    stringResource(R.string.people_employee_manage_roles),
+                    onClick = onManageRoles,
+                    modifier = Modifier.fillMaxWidth(),
+                    height = 52.dp,
+                    icon = painterResource(R.drawable.ic_shield)
+                )
+            }
             val employee = detail.employee
             val work =
                 listOfNotNull(
@@ -250,10 +271,12 @@ private fun EmployeeDetailPreview() {
                     qualification = "B.Tech Civil",
                     experienceYears = 6,
                     skills = listOf("AutoCAD", "Estimation")
-                )
+                ),
+                canSeeRoles = true
             ),
             onBack = {},
-            onRetry = {}
+            onRetry = {},
+            onManageRoles = {}
         )
     }
 }

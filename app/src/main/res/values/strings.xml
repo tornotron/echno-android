@@ -549,6 +549,7 @@
     <string name="people_employee_blood_group">Blood Group</string>
     <string name="people_employee_qualification">Qualification</string>
     <string name="people_employee_experience">Experience</string>
+    <string name="people_employee_manage_roles">Manage Roles</string>
     <plurals name="people_employee_experience_years">
         <item quantity="one">%d Year</item>
         <item quantity="other">%d Years</item>

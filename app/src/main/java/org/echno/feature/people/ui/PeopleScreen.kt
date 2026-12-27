@@ -131,7 +131,9 @@ fun PeopleContent(
     layoutWidth: LayoutWidth = currentLayoutWidth()
 ) {
     val inPairs = layoutWidth != LayoutWidth.Compact
-    val canInvite = (uiState.access as? Stat.Ready)?.value?.canInvite == true
+    val access = (uiState.access as? Stat.Ready)?.value
+    val canInvite = access?.canInvite == true
+    val sections = PeopleSection.entries.filter { it != PeopleSection.RolesPermissions || access?.canSeeRoles == true }
 
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         val refreshState = rememberPullToRefreshState()
@@ -163,7 +165,7 @@ fun PeopleContent(
                         .padding(horizontal = PagePadding),
                     verticalArrangement = Arrangement.spacedBy(SectionGap)
                 ) {
-                    Header(account, navigation, canInvite)
+                    Header(account, navigation, sections, canInvite)
                     if (uiState.refreshFailed) RefreshFailedNotice()
                     DashboardFigures(uiState.dashboard, navigation, onRetry)
                     ShortcutsSection(navigation.onOpenSection)
@@ -202,7 +204,7 @@ private val SectionGap = 14.dp
  * section, so there is no back arrow: the navigation bar leads elsewhere.
  */
 @Composable
-private fun Header(account: AccountActions, navigation: PeopleNavigation, canInvite: Boolean) {
+private fun Header(account: AccountActions, navigation: PeopleNavigation, sections: List<PeopleSection>, canInvite: Boolean) {
     Column {
         BrandBar { AccountMenu(account) }
         Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -222,7 +224,7 @@ private fun Header(account: AccountActions, navigation: PeopleNavigation, canInv
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(12.dp))
-        SectionPicker(navigation.onOpenSection)
+        SectionPicker(sections, navigation.onOpenSection)
     }
 }
 
@@ -247,11 +249,11 @@ private fun AddEmployeeButton(onClick: () -> Unit) {
 }
 
 /**
- * "Employees ▾" in a white pill, opening the menu of every part of People, each with its icon. Employees is
+ * "Employees ▾" in a white pill, opening the menu of the parts of People the user can open, each with its icon. Employees is
  * ticked: this dashboard is its overview. Choosing a part opens it.
  */
 @Composable
-private fun SectionPicker(onOpenSection: (PeopleSection) -> Unit) {
+private fun SectionPicker(sections: List<PeopleSection>, onOpenSection: (PeopleSection) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     val current = PeopleSection.Employees
     val currentTitle = stringResource(current.titleRes)
@@ -292,7 +294,7 @@ private fun SectionPicker(onOpenSection: (PeopleSection) -> Unit) {
             onDismissRequest = { expanded = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
         ) {
-            PeopleSection.entries.forEach { section ->
+            sections.forEach { section ->
                 DropdownMenuItem(
                     text = { Text(stringResource(section.titleRes), style = MaterialTheme.typography.bodyLarge) },
                     leadingIcon = { Icon(painterResource(section.iconRes), contentDescription = null, modifier = Modifier.size(22.dp)) },

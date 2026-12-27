@@ -7,6 +7,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,7 +22,8 @@ sealed interface EmployeeDetailUiState {
 
     data class Error(val error: AppError) : EmployeeDetailUiState
 
-    data class Loaded(val detail: EmployeeDetail) : EmployeeDetailUiState
+    /** [canSeeRoles] when the user may open the employee's roles. */
+    data class Loaded(val detail: EmployeeDetail, val canSeeRoles: Boolean = false) : EmployeeDetailUiState
 }
 
 /**
@@ -51,9 +53,15 @@ class EmployeeDetailViewModel @AssistedInject constructor(
         job?.cancel()
         job =
             viewModelScope.launch {
+                val access = async { repository.getAccess() }
                 _uiState.value =
                     when (val result = repository.getEmployee(employeeId)) {
-                        is ApiResult.Success -> EmployeeDetailUiState.Loaded(result.data)
+                        // Not knowing the user's access only leaves out the way to the roles.
+                        is ApiResult.Success ->
+                            EmployeeDetailUiState.Loaded(
+                                result.data,
+                                canSeeRoles = (access.await() as? ApiResult.Success)?.data?.canSeeRoles == true
+                            )
                         is ApiResult.Failure -> EmployeeDetailUiState.Error(result.error)
                     }
             }

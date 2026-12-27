@@ -5,7 +5,6 @@ import kotlinx.serialization.Serializable
 import org.echno.feature.attendance.ui.mark.AttendanceTab
 import org.echno.feature.home.ui.QuickAction
 import org.echno.feature.menu.ui.MenuFeature
-import org.echno.feature.people.ui.PeopleSection
 
 // Each destination is a type. Arguments become constructor properties
 // (e.g. `data class ProjectDetail(val id: Long) : NavKey`), so they are checked at compile time.
@@ -89,10 +88,6 @@ data class EmployeeDetail(val employeeId: Long) : NavKey
 @Serializable
 data object LeaveRequestList : NavKey
 
-/** A part of People that isn't built yet: a "Coming soon" page for [section], opened from the dashboard. */
-@Serializable
-data class PeopleSectionComingSoon(val section: PeopleSection) : NavKey
-
 /** Inviting someone to join, until its form is built: a "Coming soon" page from the dashboard's Add Employee. */
 @Serializable
 data object AddEmployeeComingSoon : NavKey
@@ -121,3 +116,21 @@ data object AttendanceApprovals : NavKey
 /** Everyone's day at a project. */
 @Serializable
 data object TeamAttendance : NavKey
+
+// Roles & Permissions, a part of People.
+
+/** The organization's roles, and its people with the roles they hold. */
+@Serializable
+data object RoleList : NavKey
+
+/** One role: what it allows and who holds it. */
+@Serializable
+data class RoleDetail(val roleId: String) : NavKey
+
+/** The form for a role: a new one when [roleId] is null. */
+@Serializable
+data class RoleForm(val roleId: String? = null) : NavKey
+
+/** One person's roles, opened from the list of people or from their employee page. */
+@Serializable
+data class UserAccess(val employeeId: Long) : NavKey
