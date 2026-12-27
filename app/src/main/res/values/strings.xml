@@ -433,16 +433,8 @@
     <string name="people_section_attendance_description">Check-ins, attendance history and approvals</string>
     <string name="people_section_leaves">Leaves</string>
     <string name="people_section_leaves_description">Leave requests, approvals and balances</string>
-    <string name="people_section_organisation">Organisation</string>
-    <string name="people_section_organisation_description">Reporting lines and departments</string>
     <string name="people_section_roles">Roles &amp; Permissions</string>
     <string name="people_section_roles_description">Who can see and do what</string>
-    <string name="people_section_contracts">Contracts</string>
-    <string name="people_section_contracts_description">Employment contracts and renewals</string>
-    <string name="people_section_training">Training</string>
-    <string name="people_section_training_description">Training programmes and certificates</string>
-    <string name="people_section_reports">Workforce Reports</string>
-    <string name="people_section_reports_description">Headcount, attendance and leave reports</string>
 
     <string name="people_dashboard_error_title">Couldn\'t load today\'s figures</string>
     <string name="people_dashboard_no_access">Today\'s figures are for members of this organization.</string>
