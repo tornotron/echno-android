@@ -40,11 +40,23 @@ data class PeopleAccess(val organizationId: Long?, val employeeId: Long?, val gr
     /** Can read everyone's attendance at a project for a day. */
     val canSeeProjectDay: Boolean get() = acrossOrganization(TEAM_READ)
 
+    /** Can open Roles & Permissions. */
+    val canSeeRoles: Boolean get() = grants[ACCESS_READ].orEmpty().isNotEmpty()
+
+    /** Can change roles and who holds them, as far as their own roles reach. */
+    val canEditRoles: Boolean get() = grants[ACCESS_EDIT].orEmpty().isNotEmpty()
+
+    /** Can change what the role every employee holds allows. */
+    val canEditEmployeeRole: Boolean get() = grants[ACCESS_EDIT_EMPLOYEE_ROLE].orEmpty().isNotEmpty()
+
     companion object {
         const val TEAM_INVITE = "team:invite"
         const val TEAM_CREATE = "team:create"
         const val TEAM_READ = "team:read"
         const val LEAVE_READ = "leave:read"
         const val REGULARISATION_EDIT = "leave-regularisation:edit"
+        const val ACCESS_READ = "access:read"
+        const val ACCESS_EDIT = "access:edit"
+        const val ACCESS_EDIT_EMPLOYEE_ROLE = "access:edit-employee-role"
     }
 }
