@@ -168,9 +168,9 @@ project manager's figures cover their projects) and `/api/v1/access/web/current-
 employee id and permissions), then the leave requests that matter to them (everyone's newest for a role
 that reads all leave, otherwise those waiting on them, or their own) and their own balances. Add Employee
 shows only with `team:invite` across the organization. The section menu and the shortcut tiles open the
-employee directory (search and status filter, then a read-only page per employee) and the Leaves list;
-the other parts of People and the split by workforce are "Coming soon" because the
-backend has none of them yet. The dashboard reloads quietly after a minute away, like Home.
+employee directory (search and status filter, then a read-only page per employee), the Leaves list,
+Attendance and, with `access:read`, Roles & Permissions; the split by workforce is "Coming soon" because
+the backend doesn't have it yet. The dashboard reloads quietly after a minute away, like Home.
 
 **Attendance** (`feature/attendance`) is the Attendance part of People, also opened straight to Mark
 Attendance by Home's quick action. Marking is for today only, at the device's time: check in, a lunch break
@@ -185,6 +185,18 @@ project's team, from inside the site and without a photo. Past days go through R
 waiting on the user and, with `leave-regularisation:edit`, correction requests; Team Attendance shows a
 project's day for a role that reads attendance across the organization. Camera and location permissions are
 asked for only on Mark Attendance.
+
+**Roles & Permissions** (`feature/roles`) is the part of People that says who can do what, from
+`/api/v1/access/web/*`. It lists the organization's roles and its people; a person's roles also open from
+their employee page. A role is a table, after Zoho Books: a row per module, and Full, View, Create, Edit,
+Delete and Approve across it, with what doesn't fit a column (special actions, and which records) under
+More Permissions. The rows come from the backend's catalog, and only actions some endpoint checks are
+offered. `RoleDirectory` and `Permissions.kt` mirror the backend's rules so the screens offer only what it
+accepts: you change the roles your own roles may assign, give or take only permissions you hold, and never
+change a role you hold or your own roles; any permission brings View. The backend checks each again. Its
+PUTs replace whole sets, so a save first reads the role or person again and stops if someone else changed
+them. A role's name, permissions and assignable roles are separate requests: if one fails, what went through
+is kept and saving again sends the rest.
 
 New modules (materials, inspections…) are reached from Menu. Each one not built yet is a `MenuFeature`: its row (or the
 Settings gear) pushes the `ComingSoon` route, a `ComingSoonScreen` with a back arrow. When a module
@@ -207,11 +219,11 @@ or sizes:
   Home dashboard, drawn to its reference design with four figures and five shortcuts across a phone:
   it has its own smaller scale (`DashboardText` in `core/designsystem/component/Dashboard.kt`, shared
   with the People dashboard, down to 11sp), and its grids show fewer across when the
-  system text size grows.
+  system text size grows. The column names of the permission table borrow its 12sp label.
 - **Components** cover what the designs repeat: `ScreenHeader` (the logo, the account, the serif
   title and an optional back arrow), `PageHeader` (forms), `PrimaryButton` (one per screen),
   `SectionHeader`, `DetailCard`, `Tag` (status pills) and `ComingSoonTag` (in place of what the
-  backend can't give yet), `ProgressBar`, `FormField`, `ChoiceTrack` and the loading, empty and
+  backend can't give yet), `ProgressBar`, `FormField`, `SearchField`, `ChoiceTrack`, `Banner` (what went well or wrong, in place) and the loading, empty and
   error states.
 
 A screen picks its layout from the **window width**, not from the device type. `currentLayoutWidth()`
