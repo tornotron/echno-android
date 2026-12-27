@@ -19,15 +19,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -38,15 +34,12 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -60,9 +53,9 @@ import org.echno.core.designsystem.component.ErrorState
 import org.echno.core.designsystem.component.LoadingState
 import org.echno.core.designsystem.component.OutlineButton
 import org.echno.core.designsystem.component.ScreenHeader
+import org.echno.core.designsystem.component.SearchField
 import org.echno.core.designsystem.component.Tag
 import org.echno.core.designsystem.component.cardBorder
-import org.echno.core.designsystem.component.formFieldColors
 import org.echno.core.designsystem.theme.EchnoTheme
 import org.echno.core.network.AppError
 import org.echno.core.ui.LayoutWidth
@@ -122,7 +115,7 @@ fun EmployeeListContent(
                 subtitle = stringResource(R.string.people_employees_subtitle),
                 onBack = onBack
             ) {
-                SearchField(uiState.query, onQueryChange)
+                SearchField(uiState.query, onQueryChange, stringResource(R.string.people_employees_search))
                 StatusFilters(uiState.status, onStatusChange)
             }
             Box(Modifier.weight(1f).widthIn(max = maxWidth)) {
@@ -147,36 +140,6 @@ fun EmployeeListContent(
                 }
             }
         }
-    }
-}
-
-/** A search box with a clear button once something is typed. Searching happens as the user types. */
-@Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
-    val label = stringResource(R.string.people_employees_search)
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
-        placeholder = { Text(label, style = MaterialTheme.typography.bodyLarge) },
-        trailingIcon =
-        if (query.isNotEmpty()) {
-            { ClearButton(onClick = { onQueryChange("") }) }
-        } else {
-            null
-        },
-        singleLine = true,
-        textStyle = MaterialTheme.typography.bodyLarge,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        shape = MaterialTheme.shapes.small,
-        colors = formFieldColors()
-    )
-}
-
-@Composable
-private fun ClearButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
-        Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.people_employees_clear_search))
     }
 }
 
