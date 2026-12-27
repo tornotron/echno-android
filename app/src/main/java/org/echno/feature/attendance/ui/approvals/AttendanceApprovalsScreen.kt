@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.echno.R
+import org.echno.core.designsystem.component.Banner
+import org.echno.core.designsystem.component.BannerKind
 import org.echno.core.designsystem.component.ChoiceTrack
 import org.echno.core.designsystem.component.EmptyState
 import org.echno.core.designsystem.component.ErrorState
@@ -43,16 +45,14 @@ import org.echno.core.designsystem.component.cardBorder
 import org.echno.core.designsystem.component.formFieldColors
 import org.echno.core.designsystem.theme.EchnoTheme
 import org.echno.core.ui.Stat
+import org.echno.core.ui.explained
 import org.echno.core.ui.messageRes
 import org.echno.feature.attendance.domain.AttendanceDay
 import org.echno.feature.attendance.domain.Correction
 import org.echno.feature.attendance.ui.actionRes
 import org.echno.feature.attendance.ui.distanceText
 import org.echno.feature.attendance.ui.doneRes
-import org.echno.feature.attendance.ui.explained
 import org.echno.feature.attendance.ui.formatTime
-import org.echno.feature.attendance.ui.mark.Banner
-import org.echno.feature.attendance.ui.mark.BannerKind
 import org.echno.feature.attendance.ui.mark.longDate
 
 @Composable

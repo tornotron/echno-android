@@ -28,10 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -207,32 +205,3 @@ internal fun OptionSheet(title: String, options: List<SheetOption>, selected: Lo
         }
     }
 }
-
-/** A sentence on a pale tint: green for good news, amber for a warning, red for a problem. TalkBack announces it. */
-@Composable
-internal fun Banner(text: String, kind: BannerKind, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null) {
-    val colors = EchnoTheme.colors
-    val (tint, container) =
-        when (kind) {
-            BannerKind.Good -> colors.success to colors.successContainer
-            BannerKind.Warning -> colors.amberText to colors.warningContainer
-            BannerKind.Problem -> colors.danger to colors.dangerContainer
-        }
-    Surface(modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small, color = container, contentColor = tint) {
-        Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (icon != null) Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(
-                text,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (kind == BannerKind.Good) colors.success else MaterialTheme.colorScheme.onSurface
-            )
-        }
-    }
-}
-
-internal enum class BannerKind { Good, Warning, Problem }

@@ -15,8 +15,6 @@ import java.util.Locale
 import org.echno.R
 import org.echno.core.designsystem.component.TagTone
 import org.echno.core.designsystem.theme.EchnoTheme
-import org.echno.core.network.AppError
-import org.echno.core.ui.messageRes
 import org.echno.feature.attendance.domain.AttendanceStatus
 import org.echno.feature.attendance.domain.ClockEventType
 import org.echno.feature.attendance.domain.DayState
@@ -119,21 +117,3 @@ internal fun distanceText(meters: Double): String = if (meters < 1000) {
 
 /** A coordinate to four decimals, about eleven metres: "10.2170". */
 internal fun formatCoordinate(value: Double): String = DecimalFormat("0.0000").format(value)
-
-/**
- * The backend's own words for a refusal when it gave them ("A photo is required…", "No attendance settings
- * are configured…"), else the app's. Marking depends on setup an admin does (settings, shifts), and only
- * the backend's words say which piece is missing.
- */
-@Composable
-internal fun AppError.explained(): String {
-    val detail =
-        when (this) {
-            is AppError.Validation -> detail
-            is AppError.Conflict -> detail
-            is AppError.Forbidden -> detail
-            is AppError.NotFound -> detail
-            else -> null
-        }
-    return detail?.trim()?.takeIf { it.isNotEmpty() } ?: stringResource(messageRes())
-}

@@ -60,6 +60,8 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.echno.R
+import org.echno.core.designsystem.component.Banner
+import org.echno.core.designsystem.component.BannerKind
 import org.echno.core.designsystem.component.ChoiceTrack
 import org.echno.core.designsystem.component.EmptyState
 import org.echno.core.designsystem.component.ErrorState
@@ -73,6 +75,7 @@ import org.echno.core.designsystem.component.cardBorder
 import org.echno.core.designsystem.component.formFieldColors
 import org.echno.core.designsystem.theme.EchnoTheme
 import org.echno.core.ui.Stat
+import org.echno.core.ui.explained
 import org.echno.core.ui.messageRes
 import org.echno.feature.attendance.device.LocationProblem
 import org.echno.feature.attendance.domain.AttendanceDay
@@ -82,7 +85,6 @@ import org.echno.feature.attendance.domain.DeviceLocation
 import org.echno.feature.attendance.ui.actionRes
 import org.echno.feature.attendance.ui.distanceText
 import org.echno.feature.attendance.ui.doneRes
-import org.echno.feature.attendance.ui.explained
 import org.echno.feature.attendance.ui.formatCoordinate
 import org.echno.feature.attendance.ui.formatTime
 import org.echno.feature.attendance.ui.iconRes
