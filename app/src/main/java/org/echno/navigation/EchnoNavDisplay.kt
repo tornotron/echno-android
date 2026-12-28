@@ -41,6 +41,8 @@ import org.echno.feature.auth.ui.welcome.WelcomeScreen
 import org.echno.feature.home.ui.HomeNavigation
 import org.echno.feature.home.ui.HomeScreen
 import org.echno.feature.home.ui.QuickAction
+import org.echno.feature.invitation.ui.form.InviteFormScreen
+import org.echno.feature.invitation.ui.list.InvitationListScreen
 import org.echno.feature.menu.ui.MenuFeature
 import org.echno.feature.menu.ui.MenuScreen
 import org.echno.feature.notification.ui.NotificationListScreen
@@ -234,7 +236,7 @@ fun EchnoNavDisplay(
                                         }
                                     )
                                 },
-                                onAddEmployee = { backStack.add(AddEmployeeComingSoon) }
+                                onAddEmployee = { backStack.add(InviteForm) }
                             )
                         )
                     }
@@ -242,7 +244,8 @@ fun EchnoNavDisplay(
                     entry<EmployeeList> {
                         EmployeeListScreen(
                             onBack = { backStack.removeLastOrNull() },
-                            onOpenEmployee = { id -> backStack.add(EmployeeDetail(id)) }
+                            onOpenEmployee = { id -> backStack.add(EmployeeDetail(id)) },
+                            onOpenInvitations = { backStack.add(InvitationList) }
                         )
                     }
                     entry<EmployeeDetail> { route ->
@@ -300,13 +303,20 @@ fun EchnoNavDisplay(
                     entry<UserAccess> { route ->
                         UserAccessScreen(employeeId = route.employeeId, onClose = { backStack.removeLastOrNull() })
                     }
-                    entry<AddEmployeeComingSoon> {
-                        val title = stringResource(R.string.people_add_employee)
-                        ComingSoonScreen(
-                            title = title,
-                            message = stringResource(R.string.menu_coming_soon_message, title),
-                            account = null,
-                            onBack = { backStack.removeLastOrNull() }
+                    entry<InviteForm> {
+                        InviteFormScreen(
+                            onClose = { backStack.removeLastOrNull() },
+                            onSent = {
+                                // The form gives way to the list that shows the new invitation, already below it or not.
+                                backStack.removeLastOrNull()
+                                if (backStack.lastOrNull() != InvitationList) backStack.add(InvitationList)
+                            }
+                        )
+                    }
+                    entry<InvitationList> {
+                        InvitationListScreen(
+                            onBack = { backStack.removeLastOrNull() },
+                            onInvite = { backStack.add(InviteForm) }
                         )
                     }
                     entry<Profile> {

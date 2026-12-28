@@ -13,6 +13,7 @@ import org.echno.feature.people.ui.employees.EmployeeListViewModel
 import org.echno.feature.people.ui.employees.EmployeeResults
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -79,6 +80,19 @@ class EmployeeListViewModelTest {
         advanceUntilIdle()
 
         assertEquals(EmployeeResults.NoAccess, viewModel.uiState.value.results)
+    }
+
+    @Test
+    fun `invitations are offered only to those who can invite`() = runTest {
+        repository.employeePages[0] = employeePage(1)
+        val employee = EmployeeListViewModel(repository)
+        advanceUntilIdle()
+        assertFalse(employee.uiState.value.canInvite)
+
+        repository.access = ApiResult.Success(adminAccess)
+        val admin = EmployeeListViewModel(repository)
+        advanceUntilIdle()
+        assertTrue(admin.uiState.value.canInvite)
     }
 
     @Test

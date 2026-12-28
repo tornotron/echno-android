@@ -34,6 +34,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -50,6 +51,7 @@ import kotlinx.coroutines.flow.filter
 import org.echno.R
 import org.echno.core.designsystem.component.EmptyState
 import org.echno.core.designsystem.component.ErrorState
+import org.echno.core.designsystem.component.HeaderPillButton
 import org.echno.core.designsystem.component.LoadingState
 import org.echno.core.designsystem.component.OutlineButton
 import org.echno.core.designsystem.component.ScreenHeader
@@ -72,6 +74,7 @@ import org.echno.feature.people.ui.tone
 fun EmployeeListScreen(
     onBack: () -> Unit,
     onOpenEmployee: (Long) -> Unit,
+    onOpenInvitations: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EmployeeListViewModel = hiltViewModel()
 ) {
@@ -85,6 +88,7 @@ fun EmployeeListScreen(
         onRefresh = viewModel::refresh,
         onLoadMore = viewModel::loadMore,
         onOpenEmployee = onOpenEmployee,
+        onOpenInvitations = onOpenInvitations,
         modifier = modifier
     )
 }
@@ -92,7 +96,7 @@ fun EmployeeListScreen(
 /**
  * The employee directory: a search by name and a row of status filters over the employees, each with
  * their initials, name, job and status. The next page loads as the list nears its end; pulling down
- * refreshes. Tapping an employee opens their page.
+ * refreshes. Tapping an employee opens their page. Invitations is at the top for those who can invite.
  */
 @Composable
 fun EmployeeListContent(
@@ -104,6 +108,7 @@ fun EmployeeListContent(
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
     onOpenEmployee: (Long) -> Unit,
+    onOpenInvitations: () -> Unit,
     modifier: Modifier = Modifier,
     layoutWidth: LayoutWidth = currentLayoutWidth()
 ) {
@@ -114,7 +119,12 @@ fun EmployeeListContent(
                 stringResource(R.string.people_section_employees),
                 modifier = Modifier.widthIn(max = maxWidth),
                 subtitle = stringResource(R.string.people_employees_subtitle),
-                onBack = onBack
+                onBack = onBack,
+                actions = {
+                    if (uiState.canInvite) {
+                        HeaderPillButton(stringResource(R.string.invitations_title), painterResource(R.drawable.ic_mail), onOpenInvitations)
+                    }
+                }
             ) {
                 SearchField(uiState.query, onQueryChange, stringResource(R.string.people_employees_search))
                 StatusFilters(uiState.status, onStatusChange)
@@ -320,6 +330,7 @@ private fun EmployeeListPreview() {
         EmployeeListContent(
             EmployeeListUiState(
                 status = EmployeeStatus.Active,
+                canInvite = true,
                 results = EmployeeResults.Loaded(previewEmployees, totalCount = 214, canLoadMore = true, loadMoreError = AppError.Network)
             ),
             onBack = {},
@@ -328,7 +339,8 @@ private fun EmployeeListPreview() {
             onRetry = {},
             onRefresh = {},
             onLoadMore = {},
-            onOpenEmployee = {}
+            onOpenEmployee = {},
+            onOpenInvitations = {}
         )
     }
 }

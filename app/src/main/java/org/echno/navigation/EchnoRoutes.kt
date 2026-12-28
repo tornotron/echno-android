@@ -88,9 +88,13 @@ data class EmployeeDetail(val employeeId: Long) : NavKey
 @Serializable
 data object LeaveRequestList : NavKey
 
-/** Inviting someone to join, until its form is built: a "Coming soon" page from the dashboard's Add Employee. */
+/** Inviting someone by email to join the organization, opened from Add Employee. */
 @Serializable
-data object AddEmployeeComingSoon : NavKey
+data object InviteForm : NavKey
+
+/** The invitations sent and where each stands, opened from the employee list and after sending one. */
+@Serializable
+data object InvitationList : NavKey
 
 // Attendance, a part of People.
 

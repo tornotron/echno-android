@@ -42,10 +42,14 @@ sealed interface EmployeeResults {
     ) : EmployeeResults
 }
 
-/** The directory: what is typed in the search, the status chosen (null for every status), and the results. */
+/**
+ * The directory: what is typed in the search, the status chosen (null for every status), and the results.
+ * [canInvite] offers the invitations; false until the user's access is known.
+ */
 data class EmployeeListUiState(
     val query: String = "",
     val status: EmployeeStatus? = null,
+    val canInvite: Boolean = false,
     val results: EmployeeResults = EmployeeResults.Loading
 )
 
@@ -63,6 +67,10 @@ class EmployeeListViewModel @Inject constructor(private val repository: PeopleRe
 
     init {
         loadFirstPage(delayFirst = false)
+        viewModelScope.launch {
+            val access = repository.getAccess()
+            if (access is ApiResult.Success) _uiState.update { it.copy(canInvite = access.data.canInvite) }
+        }
     }
 
     fun setQuery(query: String) {
