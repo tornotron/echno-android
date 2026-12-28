@@ -2,7 +2,7 @@ package org.echno.feature.organization.data.dto
 
 import kotlinx.serialization.Serializable
 
-/** `GET /api/v1/user`: the signed-in user (the backend's `UserDto`), only what the app uses. */
+/** `GET /api/v1/user/web`: the signed-in user (the backend's `UserDto`), only what the app uses. */
 @Serializable
 data class CurrentUserDto(val id: Long, val name: String? = null)
 

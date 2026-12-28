@@ -11,7 +11,12 @@ import retrofit2.http.Path
  * 400 when a member of several organizations sends no `X-Organization-Id`. A null header is left out.
  */
 interface OrganizationApi {
-    @GET("api/v1/user")
+    /**
+     * The first call after sign-in, and what makes an employee of someone who accepted an invitation: the backend
+     * links their account here. `api/v1/user` only looks the user up. 404 when the account belongs to nobody yet:
+     * no invitation, or none accepted with this email address.
+     */
+    @GET("api/v1/user/web")
     suspend fun getCurrentUser(@Header("X-Organization-Id") organizationId: Long?): CurrentUserDto
 
     @GET("api/v1/user/{userId}/organizations")

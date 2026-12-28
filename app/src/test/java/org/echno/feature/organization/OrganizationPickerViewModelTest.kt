@@ -10,6 +10,7 @@ import org.echno.core.auth.FakeTokenService
 import org.echno.core.auth.SessionManager
 import org.echno.core.auth.SessionState
 import org.echno.core.auth.StoredSession
+import org.echno.core.auth.TokenResult
 import org.echno.core.auth.accessTokenWithGroups
 import org.echno.core.auth.tokens
 import org.echno.core.network.ApiResult
@@ -29,10 +30,11 @@ class OrganizationPickerViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakeOrganizationRepository()
+    private val tokenService = FakeTokenService()
     private val session =
         SessionManager(
             FakeSessionStore(StoredSession(tokens(accessTokenWithGroups("/org-5", "/org-12")), organizationId = null)),
-            FakeTokenService(),
+            tokenService,
             SelectedOrganization(),
             Clock.systemUTC(),
             CoroutineScope(Dispatchers.Unconfined)
@@ -92,6 +94,31 @@ class OrganizationPickerViewModelTest {
         advanceUntilIdle()
 
         assertEquals(SessionState.SignedIn(12), session.state.value)
+    }
+
+    @Test
+    fun `an organization joined since signing in gets a token that lists it`() = runTest {
+        tokenService.refreshResult = TokenResult.Success(tokens(accessTokenWithGroups("/org-5", "/org-12", "/org-7")))
+        val joined = Organization(7, "Tornotron Builders", null, isActive = true)
+        repository.result = ApiResult.Success(listOf(malabar, periyar, joined))
+
+        val viewModel = OrganizationPickerViewModel(repository, session)
+        advanceUntilIdle()
+
+        assertEquals(OrganizationPickerUiState.Loaded(listOf(malabar, periyar, joined)), viewModel.uiState.value)
+        assertEquals(listOf(5L, 12L, 7L), session.memberOrganizationIds())
+    }
+
+    @Test
+    fun `a new token that can't be had doesn't hold up the list`() = runTest {
+        tokenService.refreshResult = TokenResult.Failed(AppError.Network)
+        val joined = Organization(7, "Tornotron Builders", null, isActive = true)
+        repository.result = ApiResult.Success(listOf(malabar, joined))
+
+        val viewModel = OrganizationPickerViewModel(repository, session)
+        advanceUntilIdle()
+
+        assertEquals(OrganizationPickerUiState.Loaded(listOf(malabar, joined)), viewModel.uiState.value)
     }
 
     @Test

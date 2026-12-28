@@ -91,8 +91,8 @@ class SessionManager @Inject constructor(
 
     /**
      * Gets a new access token now, without waiting for the current one to expire, so a membership
-     * the server has just granted (joining with an invitation code) is in it. The backend checks
-     * membership against the token, so until then it would refuse the new organization.
+     * the server has just granted (an accepted invitation) is in [memberOrganizationIds]. The backend
+     * reads membership from its own records, so requests don't have to wait for this.
      * False when no new token could be had: offline, Keycloak unreachable, or signed out.
      *
      * Runs in the application scope (on IO), not the caller's: Keycloak rotates refresh tokens, so

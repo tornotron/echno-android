@@ -19,7 +19,7 @@ sealed interface OrganizationPickerUiState {
 
     data class Error(val error: AppError) : OrganizationPickerUiState
 
-    /** Empty: signed in, but nobody has added the user to an organization yet (e.g. just registered). */
+    /** Empty: signed in, but not in an organization: just registered, or no invitation accepted with this address. */
     data class Loaded(val organizations: List<Organization>) : OrganizationPickerUiState
 }
 
@@ -51,7 +51,8 @@ class OrganizationPickerViewModel @Inject constructor(
 
     private fun load() {
         viewModelScope.launch {
-            when (val result = repository.getMyOrganizations(sessionManager.memberOrganizationIds())) {
+            val memberOf = sessionManager.memberOrganizationIds()
+            when (val result = repository.getMyOrganizations(memberOf)) {
                 is ApiResult.Success -> {
                     val organizations = result.data
                     // Nothing to choose between: go straight in, still showing progress. An inactive
@@ -59,6 +60,9 @@ class OrganizationPickerViewModel @Inject constructor(
                     if (organizations.size == 1 && organizations.single().isActive) {
                         sessionManager.selectOrganization(organizations.single().id)
                     } else {
+                        // Joined one just now: Switch Organization is offered from what the token lists, so get one
+                        // that lists it. Failing that, it appears after the next refresh.
+                        if (organizations.size > 1 && organizations.any { it.id !in memberOf }) sessionManager.refreshMemberships()
                         _uiState.value = OrganizationPickerUiState.Loaded(organizations)
                     }
                 }

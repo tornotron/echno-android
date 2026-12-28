@@ -5,6 +5,7 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.MediaType.Companion.toMediaType
 import org.echno.core.network.ApiResult
+import org.echno.core.network.AppError
 import org.echno.core.network.NetworkJson
 import org.echno.feature.organization.data.DefaultOrganizationRepository
 import org.echno.feature.organization.data.OrganizationApi
@@ -12,6 +13,7 @@ import org.echno.feature.organization.domain.Organization
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import retrofit2.Retrofit
@@ -53,7 +55,8 @@ class DefaultOrganizationRepositoryTest {
         val result = repository.getMyOrganizations(memberOf = listOf(5, 12))
 
         val user = server.takeRequest()
-        assertEquals("/api/v1/user", user.target)
+        // Not "/api/v1/user": only this one turns an accepted invitation into a membership.
+        assertEquals("/api/v1/user/web", user.target)
         assertEquals("5", user.headers["X-Organization-Id"])
         val organizations = server.takeRequest()
         assertEquals("/api/v1/user/42/organizations", organizations.target)
@@ -77,5 +80,20 @@ class DefaultOrganizationRepositoryTest {
         assertNull(server.takeRequest().headers["X-Organization-Id"])
         assertNull(server.takeRequest().headers["X-Organization-Id"])
         assertEquals(listOf(5L), (result as ApiResult.Success).data.map { it.id })
+    }
+
+    @Test
+    fun `an account the backend has no user for is in no organization`() = runTest {
+        server.enqueue(MockResponse.Builder().code(404).body("""{"detail":"The signed-in account has no user yet"}""").build())
+
+        assertEquals(ApiResult.Success(emptyList<Organization>()), repository.getMyOrganizations(emptyList()))
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun `any other failure to find the user is an error`() = runTest {
+        server.enqueue(MockResponse.Builder().code(500).build())
+
+        assertTrue((repository.getMyOrganizations(emptyList()) as ApiResult.Failure).error is AppError.Server)
     }
 }
