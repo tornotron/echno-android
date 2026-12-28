@@ -79,8 +79,11 @@ data class RoleDirectory(val access: PeopleAccess, val roles: List<OrgRole>) {
 
     fun heldByUser(role: OrgRole): Boolean = access.employeeId != null && role.assignments.any { it.employeeId == access.employeeId }
 
-    /** Can give this role to people, or take it from them. The baseline is never given: everyone has it. */
-    fun canAssign(role: OrgRole): Boolean = access.canEditRoles && !role.baseline && role.id in assignableIds
+    /** Can invite someone with this role: any role of the user's lists it. The baseline is never given: everyone has it. */
+    fun canInviteWith(role: OrgRole): Boolean = !role.baseline && role.id in assignableIds
+
+    /** Can give this role to people, or take it from them. */
+    fun canAssign(role: OrgRole): Boolean = access.canEditRoles && canInviteWith(role)
 
     fun canEditDetails(role: OrgRole): Boolean = canAssign(role) && !role.system
 

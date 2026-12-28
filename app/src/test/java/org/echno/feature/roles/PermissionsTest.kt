@@ -120,6 +120,8 @@ class PermissionsTest {
         assertEquals(RoleLock.ViewOnly, directory.lock(clerk))
         assertFalse(directory.canEdit(clerk))
         assertFalse(directory.canAssign(clerk))
+        // Inviting asks only that a role of theirs may give it.
+        assertTrue(directory.canInviteWith(clerk))
     }
 
     @Test
