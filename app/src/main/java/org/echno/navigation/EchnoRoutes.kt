@@ -28,10 +28,6 @@ data object Register : NavKey
 @Serializable
 data object OrganizationPicker : NavKey
 
-/** Enter an invitation code to join an organization, opened from the picker when you're in none. */
-@Serializable
-data object JoinOrganization : NavKey
-
 // The main sections, one per item in the navigation bar (TopLevelDestination).
 
 /** The portfolio dashboard: the first screen once signed in and working in an organization. */

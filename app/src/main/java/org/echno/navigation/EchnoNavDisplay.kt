@@ -47,7 +47,6 @@ import org.echno.feature.menu.ui.MenuFeature
 import org.echno.feature.menu.ui.MenuScreen
 import org.echno.feature.notification.ui.NotificationListScreen
 import org.echno.feature.organization.ui.OrganizationPickerScreen
-import org.echno.feature.organization.ui.join.JoinOrganizationScreen
 import org.echno.feature.people.ui.PeopleNavigation
 import org.echno.feature.people.ui.PeopleScreen
 import org.echno.feature.people.ui.PeopleSection
@@ -154,9 +153,7 @@ fun EchnoNavDisplay(
                             }
                         )
                     }
-                    entry<OrganizationPicker> { OrganizationPickerScreen(onJoinOrganization = { backStack.add(JoinOrganization) }) }
-                    // Once the code is redeemed the organization is selected, and the session change replaces the stack with Home.
-                    entry<JoinOrganization> { JoinOrganizationScreen(onBack = { backStack.removeLastOrNull() }) }
+                    entry<OrganizationPicker> { OrganizationPickerScreen() }
 
                     // The main sections. Scan is a stand-in until its feature is built.
                     entry<Home> {

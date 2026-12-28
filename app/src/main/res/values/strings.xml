@@ -73,24 +73,8 @@
     <string name="organization_error_title">Couldn\'t load your organizations</string>
     <string name="organization_inactive">Inactive</string>
     <string name="organization_none_title">You\'re not in an organization yet</string>
-    <string name="organization_none_message">Ask your company\'s Echno admin for an invitation code, then join with it here.</string>
-    <string name="action_join_organization">Join Organization</string>
-
-    <!-- Join an organization with an invitation code -->
-    <string name="join_title">Join Organization</string>
-    <string name="join_intro">Enter the 5-digit invitation code your company\'s Echno admin gave you.</string>
-    <string name="join_code_label">Invitation Code</string>
-    <string name="join_hint">If the code doesn\'t work, ask your admin for a new one: codes expire and can only be used a set number of times.</string>
-    <string name="action_join">Join</string>
-    <string name="action_continue">Continue</string>
-    <string name="join_error_not_found">No organization uses this code. Check the digits and try again.</string>
-    <string name="join_error_invalid">This code has expired or can\'t be used any more. Ask your admin for a new one.</string>
-    <plurals name="join_error_rate_limited">
-        <item quantity="one">Too many tries. Try again in %1$d minute.</item>
-        <item quantity="other">Too many tries. Try again in %1$d minutes.</item>
-    </plurals>
-    <string name="join_joined_offline">You\'ve joined %1$s. Check your internet connection, then tap Continue.</string>
-    <string name="join_joined_not_yet">You\'ve joined %1$s, but your sign-in doesn\'t show it yet. Wait a moment, then tap Continue.</string>
+    <string name="organization_none_message">Ask your company\'s Echno admin to invite you by email. If you\'ve accepted an invitation already, make sure you signed in with the address it was sent to, then check again.</string>
+    <string name="organization_none_check">Check Again</string>
     <string name="account_menu">Account</string>
     <string name="action_switch_organization">Switch Organization</string>
     <string name="action_sign_out">Sign Out</string>

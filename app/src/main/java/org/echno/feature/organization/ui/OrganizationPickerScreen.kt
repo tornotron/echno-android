@@ -50,18 +50,13 @@ import org.echno.core.ui.messageRes
 import org.echno.feature.organization.domain.Organization
 
 @Composable
-fun OrganizationPickerScreen(
-    onJoinOrganization: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: OrganizationPickerViewModel = hiltViewModel()
-) {
+fun OrganizationPickerScreen(modifier: Modifier = Modifier, viewModel: OrganizationPickerViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     OrganizationPickerContent(
         uiState = uiState,
         onSelect = viewModel::select,
         onRetry = viewModel::retry,
         onSignOut = viewModel::signOut,
-        onJoinOrganization = onJoinOrganization,
         modifier = modifier
     )
 }
@@ -76,7 +71,6 @@ fun OrganizationPickerContent(
     onSelect: (Long) -> Unit,
     onRetry: () -> Unit,
     onSignOut: () -> Unit,
-    onJoinOrganization: () -> Unit,
     modifier: Modifier = Modifier,
     layoutWidth: LayoutWidth = currentLayoutWidth()
 ) {
@@ -99,7 +93,7 @@ fun OrganizationPickerContent(
                         )
                     is OrganizationPickerUiState.Loaded ->
                         if (uiState.organizations.isEmpty()) {
-                            NoOrganization(onJoinOrganization, onSignOut)
+                            NoOrganization(onCheckAgain = onRetry, onSignOut = onSignOut)
                         } else {
                             OrganizationGrid(uiState.organizations, onSelect, wide = layoutWidth == LayoutWidth.Expanded)
                         }
@@ -177,19 +171,18 @@ private fun OrganizationCard(organization: Organization, onClick: () -> Unit) {
     }
 }
 
-/** Signed in but not a member of anything yet, the normal state right after registering: join with a code. */
+/** Signed in but not a member of anything yet: an admin invites them by email, and once they accept, checking again lets them in. */
 @Composable
-private fun NoOrganization(onJoinOrganization: () -> Unit, onSignOut: () -> Unit) {
+private fun NoOrganization(onCheckAgain: () -> Unit, onSignOut: () -> Unit) {
     EmptyState(
         title = stringResource(R.string.organization_none_title),
         message = stringResource(R.string.organization_none_message),
         modifier = Modifier.navigationBarsPadding()
     ) {
         Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            // Joining is the way out of here, so it's the screen's one navy main action.
             PrimaryButton(
-                stringResource(R.string.action_join_organization),
-                onClick = onJoinOrganization,
+                stringResource(R.string.organization_none_check),
+                onClick = onCheckAgain,
                 modifier = Modifier.fillMaxWidth(),
                 height = 52.dp
             )
@@ -213,8 +206,7 @@ private fun OrganizationPickerPreview() {
             OrganizationPickerUiState.Loaded(previewOrganizations),
             onSelect = {},
             onRetry = {},
-            onSignOut = {},
-            onJoinOrganization = {}
+            onSignOut = {}
         )
     }
 }
@@ -227,8 +219,7 @@ private fun NoOrganizationPreview() {
             OrganizationPickerUiState.Loaded(emptyList()),
             onSelect = {},
             onRetry = {},
-            onSignOut = {},
-            onJoinOrganization = {}
+            onSignOut = {}
         )
     }
 }
@@ -241,8 +232,7 @@ private fun OrganizationPickerErrorPreview() {
             OrganizationPickerUiState.Error(AppError.Network),
             onSelect = {},
             onRetry = {},
-            onSignOut = {},
-            onJoinOrganization = {}
+            onSignOut = {}
         )
     }
 }
@@ -256,7 +246,6 @@ private fun OrganizationPickerTabletPreview() {
             onSelect = {},
             onRetry = {},
             onSignOut = {},
-            onJoinOrganization = {},
             layoutWidth = LayoutWidth.Expanded
         )
     }
