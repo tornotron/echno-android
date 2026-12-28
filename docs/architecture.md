@@ -100,7 +100,9 @@ instead of blank strings.
   session can't overwrite a newer one.
 * **Organizations.** The access token's `groups` claim lists the user's organizations
   (`/org-5/…`). The picker asks the backend for their details; a single active organization is chosen
-  automatically.
+  automatically. It finds the user with `GET /api/v1/user/web`, not `/api/v1/user`: that call is also where
+  the backend turns an accepted invitation into an employee. A 404 from it means an account in no
+  organization yet, so the picker says to ask an admin for an invitation, and offers to check again.
 
 ## Navigation
 
@@ -197,6 +199,17 @@ change a role you hold or your own roles; any permission brings View. The backen
 PUTs replace whole sets, so a save first reads the role or person again and stops if someone else changed
 them. A role's name, permissions and assignable roles are separate requests: if one fails, what went through
 is kept and saving again sends the rest.
+
+**Invitations** (`feature/invitation`) is how someone is added to the organization, by email only, from
+`/api/v1/invitations/web`. Add Employee on the People dashboard opens the form; the list of invitations opens
+from the employee list, for a role with `team:invite` across the organization, and after sending one. Sending
+one makes no employee: the backend emails a link and creates the employee at the person's first sign-in after
+they accept (see Organizations under the session, above), with the job and roles from the form and the name
+and phone from their own account (so the form doesn't ask for those). The email goes out after the request
+answers, so the list says when it hasn't gone yet. Resending an expired invitation gives it a new link. Roles
+need `access:read`, which the backend doesn't give HR Admin by default: without it the form says so and
+invites with no extra role. Departments are the web app's list, except IT, which the backend refuses here for
+being under three letters.
 
 New modules (materials, inspections…) are reached from Menu. Each one not built yet is a `MenuFeature`: its row (or the
 Settings gear) pushes the `ComingSoon` route, a `ComingSoonScreen` with a back arrow. When a module
