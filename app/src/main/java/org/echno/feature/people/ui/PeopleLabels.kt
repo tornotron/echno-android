@@ -26,6 +26,7 @@ import kotlin.math.abs
 import org.echno.R
 import org.echno.core.designsystem.component.TagTone
 import org.echno.core.designsystem.theme.EchnoTheme
+import org.echno.feature.people.domain.Department
 import org.echno.feature.people.domain.EmployeeStatus
 import org.echno.feature.people.domain.LeaveRequest
 import org.echno.feature.people.domain.LeaveStatus
@@ -50,6 +51,34 @@ internal fun EmployeeStatus.tone(): TagTone = when (this) {
     EmployeeStatus.Suspended, EmployeeStatus.Terminated -> TagTone.Danger
     EmployeeStatus.Inactive, EmployeeStatus.Resigned -> TagTone.Neutral
 }
+
+@StringRes
+internal fun Department.labelRes(): Int = when (this) {
+    Department.Engineering -> R.string.people_department_engineering
+    Department.Construction -> R.string.people_department_construction
+    Department.Safety -> R.string.people_department_safety
+    Department.Quality -> R.string.people_department_quality
+    Department.Administration -> R.string.people_department_administration
+    Department.HumanResources -> R.string.people_department_human_resources
+    Department.Finance -> R.string.people_department_finance
+    Department.Procurement -> R.string.people_department_procurement
+    Department.Planning -> R.string.people_department_planning
+    Department.Maintenance -> R.string.people_department_maintenance
+    Department.Security -> R.string.people_department_security
+    Department.Operations -> R.string.people_department_operations
+    Department.It -> R.string.people_department_it
+    Department.Legal -> R.string.people_department_legal
+    Department.Marketing -> R.string.people_department_marketing
+}
+
+/** A stored department in words ("humanResources" as "Human Resources"); one the app doesn't know as it is. */
+@Composable
+internal fun departmentText(department: String): String = Department.of(department)?.let { stringResource(it.labelRes()) } ?: department
+
+/** "Site Engineer · Construction": the job and the department, or whichever is known. */
+@Composable
+internal fun jobText(designation: String?, department: String?): String? =
+    listOfNotNull(designation, department?.let { departmentText(it) }).joinToString(" · ").ifEmpty { null }
 
 @StringRes
 internal fun LeaveStatus.labelRes(): Int = when (this) {

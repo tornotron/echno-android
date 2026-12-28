@@ -835,6 +835,23 @@
     <string name="roles_direct_title">Direct permissions</string>
     <string name="roles_direct_hint">Given to this person on top of their roles. They can\'t be changed in the app.</string>
 
+    <!-- Departments (feature/people/domain/Department.kt) -->
+    <string name="people_department_engineering">Engineering</string>
+    <string name="people_department_construction">Construction</string>
+    <string name="people_department_safety">Safety</string>
+    <string name="people_department_quality">Quality</string>
+    <string name="people_department_administration">Administration</string>
+    <string name="people_department_human_resources">Human Resources</string>
+    <string name="people_department_finance">Finance</string>
+    <string name="people_department_procurement">Procurement</string>
+    <string name="people_department_planning">Planning</string>
+    <string name="people_department_maintenance">Maintenance</string>
+    <string name="people_department_security">Security</string>
+    <string name="people_department_operations">Operations</string>
+    <string name="people_department_it">IT</string>
+    <string name="people_department_legal">Legal</string>
+    <string name="people_department_marketing">Marketing</string>
+
     <!-- Errors (core/ui/AppErrorMessage.kt) -->
     <string name="error_title_default">Something went wrong</string>
     <string name="error_network">Can\'t reach Echno. Check your internet connection.</string>

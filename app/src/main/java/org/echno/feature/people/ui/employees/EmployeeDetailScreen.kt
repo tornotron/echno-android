@@ -48,6 +48,8 @@ import org.echno.feature.people.domain.Employee
 import org.echno.feature.people.domain.EmployeeDetail
 import org.echno.feature.people.domain.EmployeeStatus
 import org.echno.feature.people.ui.InitialsAvatar
+import org.echno.feature.people.ui.departmentText
+import org.echno.feature.people.ui.jobText
 import org.echno.feature.people.ui.labelRes
 import org.echno.feature.people.ui.tone
 
@@ -131,7 +133,7 @@ private fun EmployeeDetails(detail: EmployeeDetail, contacts: ContactLauncher, o
                 listOfNotNull(
                     employee.code?.let { InfoRow(stringResource(R.string.people_employee_code), it) },
                     employee.designation?.let { InfoRow(stringResource(R.string.people_employee_designation), it) },
-                    employee.department?.let { InfoRow(stringResource(R.string.people_employee_department), it) },
+                    employee.department?.let { InfoRow(stringResource(R.string.people_employee_department), departmentText(it)) },
                     detail.joiningDate?.let { InfoRow(stringResource(R.string.people_employee_joined), it.format(joinedFormat())) },
                     detail.managerName?.let { InfoRow(stringResource(R.string.people_employee_manager), it) }
                 )
@@ -236,7 +238,7 @@ private fun IdentityCard(employee: Employee) {
             InitialsAvatar(employee.name, size = 56.dp, style = MaterialTheme.typography.titleMedium)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(employee.name, style = MaterialTheme.typography.titleLarge)
-                listOfNotNull(employee.designation, employee.department).joinToString(" · ").ifEmpty { null }?.let {
+                jobText(employee.designation, employee.department)?.let {
                     Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 employee.status?.let { Tag(stringResource(it.labelRes()), Modifier.padding(top = 4.dp), tone = it.tone()) }

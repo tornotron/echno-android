@@ -64,6 +64,7 @@ import org.echno.core.ui.messageRes
 import org.echno.feature.people.domain.Employee
 import org.echno.feature.people.domain.EmployeeStatus
 import org.echno.feature.people.ui.InitialsAvatar
+import org.echno.feature.people.ui.jobText
 import org.echno.feature.people.ui.labelRes
 import org.echno.feature.people.ui.tone
 
@@ -259,7 +260,7 @@ private fun EmployeeRow(employee: Employee, onOpen: () -> Unit) {
             InitialsAvatar(employee.name, size = 44.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(employee.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                listOfNotNull(employee.designation, employee.department).joinToString(" · ").ifEmpty { null }?.let {
+                jobText(employee.designation, employee.department)?.let {
                     Text(
                         it,
                         style = MaterialTheme.typography.bodySmall,
