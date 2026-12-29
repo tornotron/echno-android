@@ -151,9 +151,9 @@ class DefaultPeopleRepositoryTest {
         repository.getLeaveRequests(LeaveSource.AwaitingMe, page = 1, pageSize = 20)
         repository.getLeaveRequests(LeaveSource.Mine(42), page = 0, pageSize = 20)
 
-        assertEquals("/api/v1/leave-requests/organizationId/5?pageNo=0&pageSize=3", server.takeRequest().target)
+        assertEquals("/api/v1/leave-requests/organization-id/5?pageNo=0&pageSize=3", server.takeRequest().target)
         assertEquals("/api/v1/leave-requests/pending-approvals?pageNo=1&pageSize=20", server.takeRequest().target)
-        assertEquals("/api/v1/leave-requests/employeeId/42?pageNo=0&pageSize=20", server.takeRequest().target)
+        assertEquals("/api/v1/leave-requests/employee-id/42?pageNo=0&pageSize=20", server.takeRequest().target)
     }
 
     @Test

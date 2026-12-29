@@ -32,7 +32,7 @@ interface PeopleApi {
     suspend fun getCurrentUserAccess(): CurrentUserAccessDto
 
     /** Every leave request in the organization, newest first. Needs `leave:read` across the organization. */
-    @GET("api/v1/leave-requests/organizationId/{organizationId}")
+    @GET("api/v1/leave-requests/organization-id/{organizationId}")
     suspend fun getOrganizationLeaveRequests(
         @Path("organizationId") organizationId: Long,
         @Query("pageNo") pageNo: Int,
@@ -44,7 +44,7 @@ interface PeopleApi {
     suspend fun getPendingLeaveApprovals(@Query("pageNo") pageNo: Int, @Query("pageSize") pageSize: Int): PageDto<LeaveRequestDto>
 
     /** The caller's own leave requests, newest first. [employeeId] must be the caller's own. */
-    @GET("api/v1/leave-requests/employeeId/{employeeId}")
+    @GET("api/v1/leave-requests/employee-id/{employeeId}")
     suspend fun getEmployeeLeaveRequests(
         @Path("employeeId") employeeId: Long,
         @Query("pageNo") pageNo: Int,
