@@ -909,5 +909,6 @@
     <string name="error_rate_limited">Too many requests. Wait a moment and try again.</string>
     <string name="error_server">Something went wrong on the server. Try again later.</string>
     <string name="error_unknown">Something went wrong. Try again.</string>
+    <string name="error_no_app_to_open">No app on this device can open this.</string>
 
 </resources>
