@@ -200,7 +200,9 @@ class HomeViewModel @Inject constructor(
                                 scope = if (portfolio == null || portfolio.contains(state.scope)) state.scope else PortfolioScope.All
                             )
                         }
-                        val portfolio = (result as? ApiResult.Success)?.data ?: return@launch
+                        // A failed refresh keeps the projects on screen, so their issues are still counted: starting
+                        // the refresh stopped any count under way, which would otherwise show as loading for good.
+                        val portfolio = (_uiState.value.portfolio as? Stat.Ready)?.value ?: return@launch
                         val scope = _uiState.value.scope
                         val issues = fetchIssues(portfolio, scope)
                         if (issues is ApiResult.Success) issueCache[scope] = issues.data
