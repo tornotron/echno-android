@@ -71,6 +71,34 @@ class ProjectListViewModelTest {
     }
 
     @Test
+    fun `a page that brings nothing new is followed by the next one`() = runTest {
+        repository.pages[0] = ApiResult.Success(ProjectPage(listOf(project(1)), isLast = false))
+        repository.pages[1] = ApiResult.Success(ProjectPage(listOf(project(1)), isLast = false))
+        repository.pages[2] = ApiResult.Success(ProjectPage(listOf(project(2)), isLast = true))
+        val viewModel = ProjectListViewModel(repository, clock)
+        advanceUntilIdle()
+
+        viewModel.loadMore()
+        advanceUntilIdle()
+
+        assertEquals(listOf(0, 1, 2), repository.requests)
+        assertEquals(ProjectListUiState.Loaded(listOf(project(1), project(2)), canLoadMore = false), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `a server that repeats itself for ever isn't asked for ever`() = runTest {
+        repeat(50) { repository.pages[it] = ApiResult.Success(ProjectPage(listOf(project(1)), isLast = false)) }
+        val viewModel = ProjectListViewModel(repository, clock)
+        advanceUntilIdle()
+
+        viewModel.loadMore()
+        advanceUntilIdle()
+
+        assertEquals(1 + ProjectListViewModel.MAX_PAGES_AT_ONCE, repository.requests.size)
+        assertFalse((viewModel.uiState.value as ProjectListUiState.Loaded).loadingMore)
+    }
+
+    @Test
     fun `asks for a page only once while it loads, and not after the last`() = runTest {
         repository.pages[0] = ApiResult.Success(ProjectPage(listOf(project(1)), isLast = false))
         val viewModel = ProjectListViewModel(repository, clock)

@@ -150,21 +150,32 @@ class NotificationListViewModelTest {
     }
 
     @Test
-    fun `a page that brings nothing new isn't asked for again`() = runTest {
+    fun `a page that brings nothing new is followed by the next one`() = runTest {
         repository.all = (1L..60).map { notification(it) }
         val viewModel = viewModel()
         advanceUntilIdle()
 
         // The server answers with what is already shown, as if its list had moved back.
-        repository.page = ApiResult.Success(NotificationPage(repository.all.take(20), isLast = false, totalCount = 60))
-        viewModel.loadMore()
-        advanceUntilIdle()
-        repository.page = null
+        repository.pages[1] = ApiResult.Success(NotificationPage(repository.all.take(20), isLast = false, totalCount = 60))
         viewModel.loadMore()
         advanceUntilIdle()
 
         assertEquals(listOf(0, 1, 2), repository.requests.map { it.page })
         assertEquals((1L..20).toList() + (41L..60).toList(), viewModel.feed.notifications.map { it.id })
+    }
+
+    @Test
+    fun `a server that repeats itself for ever isn't asked for ever`() = runTest {
+        repository.page =
+            ApiResult.Success(NotificationPage((1L..20).map { notification(it) }, isLast = false, totalCount = 60))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.loadMore()
+        advanceUntilIdle()
+
+        assertEquals(1 + NotificationListViewModel.MAX_PAGES_AT_ONCE, repository.requests.size)
+        assertFalse(viewModel.feed.loadingMore)
     }
 
     @Test
@@ -197,11 +208,14 @@ fun notification(id: Long, isRead: Boolean = true) =
 
 /**
  * Serves [all] (newest first) a page at a time, filtered to the unread ones when asked, the way the
- * server does; or [page] when set. Records what was asked.
+ * server does; or [page] or its entry in [pages] when set. Records what was asked.
  */
 class FakeNotificationRepository : NotificationRepository {
     var all: List<Notification> = emptyList()
     var page: ApiResult<NotificationPage>? = null
+
+    /** Answers for single pages, instead of what [all] has there. */
+    val pages = mutableMapOf<Int, ApiResult<NotificationPage>>()
     val requests = mutableListOf<Request>()
 
     var unreadCount: ApiResult<Long> = ApiResult.Success(0)
@@ -211,7 +225,7 @@ class FakeNotificationRepository : NotificationRepository {
 
     override suspend fun getNotifications(page: Int, pageSize: Int, unreadOnly: Boolean): ApiResult<NotificationPage> {
         requests += Request(page, unreadOnly)
-        this.page?.let { return it }
+        (pages[page] ?: this.page)?.let { return it }
         val list = if (unreadOnly) all.filterNot { it.isRead } else all
         val content = list.drop(page * pageSize).take(pageSize)
         return ApiResult.Success(NotificationPage(content, isLast = (page + 1) * pageSize >= list.size, totalCount = list.size.toLong()))

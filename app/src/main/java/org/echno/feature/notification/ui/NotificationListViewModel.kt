@@ -15,6 +15,7 @@ import org.echno.core.network.AppError
 import org.echno.feature.notification.data.NotificationRepository
 import org.echno.feature.notification.data.UnreadNotifications
 import org.echno.feature.notification.domain.Notification
+import org.echno.feature.notification.domain.NotificationPage
 
 /** Which notifications the list shows. */
 enum class NotificationFilter { All, Unread }
@@ -136,34 +137,49 @@ class NotificationListViewModel @Inject constructor(
         _uiState.update { it.copy(feed = feed.copy(loadingMore = true, loadMoreError = null)) }
         val filter = state.filter
         val offset = (feed.notifications.size - if (filter == NotificationFilter.Unread) readHere else 0).coerceAtLeast(0)
-        val page = maxOf(offset / PAGE_SIZE, stalledPage + 1)
+        val shown = feed.notifications.mapTo(HashSet()) { it.id }
         val loadGeneration = generation
         feedJob =
             viewModelScope.launch {
-                val result = repository.getNotifications(page, PAGE_SIZE, unreadOnly = filter == NotificationFilter.Unread)
+                var page = maxOf(offset / PAGE_SIZE, stalledPage + 1)
+                var result = repository.getNotifications(page, PAGE_SIZE, unreadOnly = filter == NotificationFilter.Unread)
+                // A page that only repeats what is shown changes nothing on screen, so nothing would ask for the
+                // one after it: go on to that here.
+                var pagesLeft = MAX_PAGES_AT_ONCE
+                while (result.onlyRepeats(shown) && --pagesLeft > 0) {
+                    page++
+                    result = repository.getNotifications(page, PAGE_SIZE, unreadOnly = filter == NotificationFilter.Unread)
+                }
+                val answer = result
+                val answeredPage = page
                 _uiState.update { current ->
                     val currentFeed = current.feed as? NotificationFeed.Loaded
                     if (currentFeed == null || loadGeneration != generation) return@update current
-                    when (result) {
+                    when (answer) {
                         is ApiResult.Success -> {
                             // A notification raised since the last page shifts the rest along, so a page can
                             // repeat ones already shown.
                             val known = currentFeed.notifications.mapTo(HashSet()) { it.id }
-                            val added = result.data.notifications.filterNot { it.id in known }.distinctBy { it.id }
-                            if (added.isEmpty() && !result.data.isLast) stalledPage = page
+                            val added = answer.data.notifications.filterNot { it.id in known }.distinctBy { it.id }
+                            if (added.isEmpty() && !answer.data.isLast) stalledPage = answeredPage
                             current.copy(
                                 feed =
                                 currentFeed.copy(
                                     notifications = currentFeed.notifications + added,
-                                    canLoadMore = !result.data.isLast,
+                                    canLoadMore = !answer.data.isLast,
                                     loadingMore = false
                                 )
                             )
                         }
-                        is ApiResult.Failure -> current.copy(feed = currentFeed.copy(loadingMore = false, loadMoreError = result.error))
+                        is ApiResult.Failure -> current.copy(feed = currentFeed.copy(loadingMore = false, loadMoreError = answer.error))
                     }
                 }
             }
+    }
+
+    private fun ApiResult<NotificationPage>.onlyRepeats(shown: Set<Long>): Boolean {
+        val page = (this as? ApiResult.Success)?.data ?: return false
+        return !page.isLast && page.notifications.isNotEmpty() && page.notifications.all { it.id in shown }
     }
 
     /** Marks an unread notification read, at once on screen. Does nothing for one already read. */
@@ -269,5 +285,8 @@ class NotificationListViewModel @Inject constructor(
 
     companion object {
         const val PAGE_SIZE = 20
+
+        /** How many pages that bring nothing new are read through before stopping, in case they never end. */
+        const val MAX_PAGES_AT_ONCE = 5
     }
 }

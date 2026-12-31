@@ -222,8 +222,9 @@ private data class Notice(val message: String, val action: String)
 private fun ProjectGrid(state: ProjectListUiState.Loaded, onLoadMore: () -> Unit, onOpenProject: (Long) -> Unit, wide: Boolean) {
     val gridState = rememberLazyGridState()
     // Asks for the next page once the last few cards come into view. Restarts after each page, so a page
-    // too short to fill the screen still leads to the next one. A failed page waits for its Retry button.
-    val autoLoad = state.canLoadMore && state.loadMoreError == null
+    // too short to fill the screen still leads to the next one, and after a refresh, which may have replaced
+    // a page still on its way. A failed page waits for its Retry button.
+    val autoLoad = state.canLoadMore && state.loadMoreError == null && !state.loadingMore && !state.refreshing
     LaunchedEffect(gridState, autoLoad, state.projects.size) {
         if (!autoLoad) return@LaunchedEffect
         snapshotFlow {

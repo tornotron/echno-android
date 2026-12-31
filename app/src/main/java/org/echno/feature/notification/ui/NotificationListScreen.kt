@@ -218,8 +218,9 @@ private fun LoadedFeed(
 private fun NotificationList(feed: NotificationFeed.Loaded, actions: NotificationListActions, now: LocalDateTime, maxWidth: Dp) {
     val listState = rememberLazyListState()
     // Asks for the next page once the last few cards come into view. Restarts after each page, so a page
-    // too short to fill the screen still leads to the next one. A failed page waits for its Retry button.
-    val autoLoad = feed.canLoadMore && feed.loadMoreError == null
+    // too short to fill the screen still leads to the next one, and after a refresh, which may have replaced
+    // a page still on its way. A failed page waits for its Retry button.
+    val autoLoad = feed.canLoadMore && feed.loadMoreError == null && !feed.loadingMore && !feed.refreshing
     LaunchedEffect(listState, autoLoad, feed.notifications.size) {
         if (!autoLoad) return@LaunchedEffect
         snapshotFlow {
