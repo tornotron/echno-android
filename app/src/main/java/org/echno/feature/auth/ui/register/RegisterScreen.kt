@@ -124,7 +124,7 @@ fun RegisterScreen(
 @Composable
 fun RegisterContent(
     uiState: RegisterUiState,
-    onFormChange: (RegistrationForm) -> Unit,
+    onFormChange: ((RegistrationForm) -> RegistrationForm) -> Unit,
     onSubmit: () -> Unit,
     onSubmitErrorShown: () -> Unit,
     onBack: () -> Unit,
@@ -171,7 +171,7 @@ fun RegisterContent(
 @Composable
 private fun RegisterForm(
     uiState: RegisterUiState,
-    onFormChange: (RegistrationForm) -> Unit,
+    onFormChange: ((RegistrationForm) -> RegistrationForm) -> Unit,
     onSubmit: () -> Unit,
     onSignIn: () -> Unit,
     wide: Boolean
@@ -186,7 +186,7 @@ private fun RegisterForm(
             {
                 FormTextField(
                     value = form.fullName,
-                    onValueChange = { onFormChange(form.copy(fullName = it)) },
+                    onValueChange = { value -> onFormChange { it.copy(fullName = value) } },
                     label = R.string.register_full_name,
                     error = errors[RegistrationField.FullName],
                     enabled = enabled,
@@ -197,7 +197,7 @@ private fun RegisterForm(
             {
                 FormTextField(
                     value = form.username,
-                    onValueChange = { onFormChange(form.copy(username = it)) },
+                    onValueChange = { value -> onFormChange { it.copy(username = value) } },
                     label = R.string.register_username,
                     error = errors[RegistrationField.Username],
                     enabled = enabled,
@@ -213,7 +213,7 @@ private fun RegisterForm(
             {
                 FormTextField(
                     value = form.email,
-                    onValueChange = { onFormChange(form.copy(email = it)) },
+                    onValueChange = { value -> onFormChange { it.copy(email = value) } },
                     label = R.string.register_email,
                     error = errors[RegistrationField.Email],
                     enabled = enabled,
@@ -224,7 +224,7 @@ private fun RegisterForm(
             {
                 FormTextField(
                     value = form.phone,
-                    onValueChange = { onFormChange(form.copy(phone = it)) },
+                    onValueChange = { value -> onFormChange { it.copy(phone = value) } },
                     label = R.string.register_phone,
                     error = errors[RegistrationField.Phone],
                     enabled = enabled,
@@ -234,15 +234,15 @@ private fun RegisterForm(
                 )
             },
             {
-                DateOfBirthField(form.dateOfBirth, errors[RegistrationField.DateOfBirth], enabled) {
-                    onFormChange(form.copy(dateOfBirth = it))
+                DateOfBirthField(form.dateOfBirth, errors[RegistrationField.DateOfBirth], enabled) { value ->
+                    onFormChange { it.copy(dateOfBirth = value) }
                 }
             },
-            { GenderField(form.gender, errors[RegistrationField.Gender], enabled) { onFormChange(form.copy(gender = it)) } },
+            { GenderField(form.gender, errors[RegistrationField.Gender], enabled) { value -> onFormChange { it.copy(gender = value) } } },
             {
                 PasswordField(
                     value = form.password,
-                    onValueChange = { onFormChange(form.copy(password = it)) },
+                    onValueChange = { value -> onFormChange { it.copy(password = value) } },
                     label = R.string.register_password,
                     error = errors[RegistrationField.Password],
                     enabled = enabled,
@@ -253,14 +253,14 @@ private fun RegisterForm(
             {
                 PasswordField(
                     value = form.confirmPassword,
-                    onValueChange = { onFormChange(form.copy(confirmPassword = it)) },
+                    onValueChange = { value -> onFormChange { it.copy(confirmPassword = value) } },
                     label = R.string.register_confirm_password,
                     error = errors[RegistrationField.ConfirmPassword],
                     enabled = enabled,
                     imeAction = ImeAction.Done
                 )
             },
-            { RoleField(form.role, errors[RegistrationField.Role], enabled) { onFormChange(form.copy(role = it)) } }
+            { RoleField(form.role, errors[RegistrationField.Role], enabled) { value -> onFormChange { it.copy(role = value) } } }
         )
 
     Column(
@@ -290,7 +290,9 @@ private fun RegisterForm(
         } else {
             fields.forEach { it() }
         }
-        TermsCheckbox(form.acceptedTerms, errors[RegistrationField.Terms], enabled) { onFormChange(form.copy(acceptedTerms = it)) }
+        TermsCheckbox(form.acceptedTerms, errors[RegistrationField.Terms], enabled) { value ->
+            onFormChange { it.copy(acceptedTerms = value) }
+        }
         if (!wide) {
             PrimaryButton(
                 stringResource(R.string.action_create_account),
