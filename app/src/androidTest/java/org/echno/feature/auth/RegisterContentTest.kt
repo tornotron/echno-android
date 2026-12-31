@@ -28,6 +28,7 @@ import org.echno.feature.auth.domain.RegistrationField
 import org.echno.feature.auth.ui.register.RegisterContent
 import org.echno.feature.auth.ui.register.RegisterUiState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -42,6 +43,7 @@ class RegisterContentTest {
     private var state by mutableStateOf(RegisterUiState())
     private var submits = 0
     private lateinit var view: View
+    private val openedLinks = mutableListOf<String>()
 
     // The layout is pinned, so the tests behave the same on a phone and a tablet emulator.
     private fun show(initial: RegisterUiState = RegisterUiState(), layoutWidth: LayoutWidth = LayoutWidth.Compact) {
@@ -55,7 +57,8 @@ class RegisterContentTest {
                     onSubmit = { submits++ },
                     onSubmitErrorShown = {},
                     onBack = {},
-                    layoutWidth = layoutWidth
+                    layoutWidth = layoutWidth,
+                    onOpenLink = { openedLinks += it }
                 )
             }
         }
@@ -105,6 +108,17 @@ class RegisterContentTest {
         assertEquals(AccountRole.HrManager, state.form.role)
         assertTrue(state.form.acceptedTerms)
         composeRule.onNodeWithText("I agree to the Terms of Service and Privacy Policy").assertIsOn()
+    }
+
+    @Test
+    fun termsAndPrivacy_openTheirDocuments_withoutTickingTheBox() {
+        show()
+
+        composeRule.onNodeWithText("Read the Terms of Service").performScrollTo().performClick()
+        composeRule.onNodeWithText("Read the Privacy Policy").performScrollTo().performClick()
+
+        assertEquals(listOf("https://echno.in/terms", "https://echno.in/privacy"), openedLinks)
+        assertFalse(state.form.acceptedTerms)
     }
 
     @Test
