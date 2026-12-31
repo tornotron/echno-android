@@ -73,7 +73,8 @@ side by side.
 
 `10.0.2.2` is how the Android emulator reaches `localhost` on your computer, so `dev` talks to a
 backend and Keycloak running locally ([backend README](https://github.com/tornotron/echno-backend#local-development)).
-The `prod` URLs point at an `.invalid` domain until production exists, so a release build can never
+On Android 17 the `dev` build asks for access to the local network when it opens; allow it, or requests
+to your computer time out. The `prod` URLs point at an `.invalid` domain until production exists, so a release build can never
 talk to staging by mistake.
 
 ### Local overrides
