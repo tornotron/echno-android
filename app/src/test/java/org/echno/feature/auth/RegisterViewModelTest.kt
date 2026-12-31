@@ -41,7 +41,7 @@ class RegisterViewModelTest {
     fun `editing a field clears only its error`() {
         viewModel.submit()
 
-        viewModel.onFormChange(RegistrationForm(email = "a"))
+        viewModel.onFormChange { it.copy(email = "a") }
 
         val errors = viewModel.uiState.value.errors
         assertNull(errors[RegistrationField.Email])
@@ -49,9 +49,22 @@ class RegisterViewModelTest {
     }
 
     @Test
+    fun `fields changed together are all kept`() {
+        // What autofill does: one change after another, before the screen has redrawn.
+        viewModel.onFormChange { it.copy(fullName = "Asha Menon") }
+        viewModel.onFormChange { it.copy(email = "asha@example.com") }
+        viewModel.onFormChange { it.copy(phone = "+919999999999") }
+
+        assertEquals(
+            RegistrationForm(fullName = "Asha Menon", email = "asha@example.com", phone = "+919999999999"),
+            viewModel.uiState.value.form
+        )
+    }
+
+    @Test
     fun `a valid form is sent once, showing progress meanwhile`() = runTest {
         repository.gate = CompletableDeferred()
-        viewModel.onFormChange(validForm)
+        viewModel.onFormChange { validForm }
 
         viewModel.submit()
         viewModel.submit()
@@ -65,7 +78,7 @@ class RegisterViewModelTest {
 
     @Test
     fun `success hands over the username to sign in with`() = runTest {
-        viewModel.onFormChange(validForm.copy(username = " asha.menon "))
+        viewModel.onFormChange { validForm.copy(username = " asha.menon ") }
 
         viewModel.submit()
         advanceUntilIdle()
@@ -76,7 +89,7 @@ class RegisterViewModelTest {
     @Test
     fun `a taken email is shown on the email field`() = runTest {
         repository.result = ApiResult.Failure(AppError.Conflict("User with email exists"))
-        viewModel.onFormChange(validForm)
+        viewModel.onFormChange { validForm }
 
         viewModel.submit()
         advanceUntilIdle()
@@ -89,7 +102,7 @@ class RegisterViewModelTest {
     @Test
     fun `a conflict that names no field goes to the snackbar`() = runTest {
         repository.result = ApiResult.Failure(AppError.Conflict("Database operation failed, Data Integrity violation"))
-        viewModel.onFormChange(validForm)
+        viewModel.onFormChange { validForm }
 
         viewModel.submit()
         advanceUntilIdle()
@@ -102,7 +115,7 @@ class RegisterViewModelTest {
     @Test
     fun `server field errors land on their fields`() = runTest {
         repository.result = ApiResult.Failure(AppError.Validation("Validation Failed", mapOf("userName" to "taken", "unknownField" to "x")))
-        viewModel.onFormChange(validForm)
+        viewModel.onFormChange { validForm }
 
         viewModel.submit()
         advanceUntilIdle()
@@ -113,7 +126,7 @@ class RegisterViewModelTest {
     @Test
     fun `other failures go to the snackbar once`() = runTest {
         repository.result = ApiResult.Failure(AppError.Network)
-        viewModel.onFormChange(validForm)
+        viewModel.onFormChange { validForm }
 
         viewModel.submit()
         advanceUntilIdle()

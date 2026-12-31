@@ -1,8 +1,12 @@
 package org.echno.feature.auth
 
+import android.util.SparseArray
+import android.view.View
+import android.view.autofill.AutofillValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
@@ -37,15 +41,17 @@ class RegisterContentTest {
 
     private var state by mutableStateOf(RegisterUiState())
     private var submits = 0
+    private lateinit var view: View
 
     // The layout is pinned, so the tests behave the same on a phone and a tablet emulator.
     private fun show(initial: RegisterUiState = RegisterUiState(), layoutWidth: LayoutWidth = LayoutWidth.Compact) {
         state = initial
         composeRule.setContent {
+            view = LocalView.current
             EchnoTheme {
                 RegisterContent(
                     uiState = state,
-                    onFormChange = { state = state.copy(form = it) },
+                    onFormChange = { change -> state = state.copy(form = change(state.form)) },
                     onSubmit = { submits++ },
                     onSubmitErrorShown = {},
                     onBack = {},
@@ -64,6 +70,26 @@ class RegisterContentTest {
 
         assertEquals("Asha Menon", state.form.fullName)
         assertEquals("asha@example.com", state.form.email)
+    }
+
+    /** Hands several values over at once through [View.autofill], the call Android's autofill makes. */
+    @Test
+    fun autofill_keepsEveryFieldItFills() {
+        show()
+        fun idOf(label: String) = composeRule.onNode(hasSetTextAction() and hasContentDescription(label)).fetchSemanticsNode().id
+        val values =
+            SparseArray<AutofillValue>().apply {
+                put(idOf("Full Name"), AutofillValue.forText("Asha Menon"))
+                put(idOf("Email"), AutofillValue.forText("asha@example.com"))
+                put(idOf("Phone"), AutofillValue.forText("+919999999999"))
+            }
+
+        composeRule.runOnUiThread { view.autofill(values) }
+        composeRule.waitForIdle()
+
+        assertEquals("Asha Menon", state.form.fullName)
+        assertEquals("asha@example.com", state.form.email)
+        assertEquals("+919999999999", state.form.phone)
     }
 
     @Test

@@ -34,9 +34,14 @@ class RegisterViewModel @Inject constructor(private val repository: Registration
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 
-    /** Every keystroke and choice. A field's error disappears as soon as the user changes that field. */
-    fun onFormChange(form: RegistrationForm) {
+    /**
+     * Every keystroke and choice, as a [change] to the form as it is now. Autofill changes several fields
+     * before the screen redraws, so a whole form built from what the screen last drew would undo the others.
+     * A field's error disappears as soon as the user changes that field.
+     */
+    fun onFormChange(change: (RegistrationForm) -> RegistrationForm) {
         _uiState.update { state ->
+            val form = change(state.form)
             state.copy(form = form, errors = state.errors.filterKeys { field -> field.valueIn(form) == field.valueIn(state.form) })
         }
     }
