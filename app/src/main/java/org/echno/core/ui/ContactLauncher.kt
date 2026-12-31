@@ -14,7 +14,7 @@ import timber.log.Timber
  * number (ACTION_DIAL), so no call permission is needed and the user still presses call.
  * A tablet often has no dialler: check [canDial] / [canEmail] before offering the action.
  */
-class ContactLauncher(private val context: Context) {
+class ContactLauncher(private val context: Context, private val onNoApp: () -> Unit = context::showNoAppMessage) {
     val canDial: Boolean = dialIntent("0").resolveActivity(context.packageManager) != null
     val canEmail: Boolean = emailIntent("a@b.c").resolveActivity(context.packageManager) != null
 
@@ -31,7 +31,8 @@ class ContactLauncher(private val context: Context) {
             context.startActivity(intent)
         } catch (e: ActivityNotFoundException) {
             // The app was uninstalled between the check and the tap.
-            Timber.w(e, "No app for %s", intent.action)
+            Timber.w("No app for %s", intent.action)
+            onNoApp()
         }
     }
 }
