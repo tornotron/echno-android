@@ -106,6 +106,26 @@ These run before every pull request:
 
 `./gradlew ktlintFormat` fixes most style findings.
 
+## Release builds
+
+The **Release APK** workflow builds the `staging` flavor as a release APK signed with the release
+key, and keeps it as a workflow artifact for 7 days. Run it from the Actions tab (any branch), or
+push a `v*` tag. The version code is the workflow run number, so each build installs over the last;
+the version name is the tag without its `v`, or `0.1.0-staging.<run>` for a manual run. The
+repository is public, so the APK is never attached to a GitHub Release.
+
+The key and its passwords live only in repository secrets. Gradle signs a release build when these
+environment variables are set, and leaves it unsigned otherwise:
+
+| Variable | Holds |
+|---|---|
+| `ECHNO_SIGNING_STORE_FILE` | Path to the PKCS12 keystore |
+| `ECHNO_SIGNING_STORE_PASSWORD` | Keystore password |
+| `ECHNO_SIGNING_KEY_ALIAS` | Key alias |
+| `ECHNO_SIGNING_KEY_PASSWORD` | Key password |
+
+`ECHNO_VERSION_CODE` and `ECHNO_VERSION_NAME` override the version the same way.
+
 ## Project layout
 
 ```text
