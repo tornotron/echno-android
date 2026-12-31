@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.echno.core.designsystem.theme.EchnoTheme
 import org.echno.core.ui.LayoutWidth
@@ -71,8 +72,8 @@ class WelcomeContentTest {
     fun onATablet_buttonsReachTheirCallbacks() {
         show(layoutWidth = LayoutWidth.Expanded)
 
-        composeRule.onNodeWithText("Sign In").performClick()
-        composeRule.onNodeWithText("Create Account").performClick()
+        composeRule.onNodeWithText("Sign In").performScrollTo().performClick()
+        composeRule.onNodeWithText("Create Account").performScrollTo().performClick()
 
         assertEquals(1, signIns)
         assertEquals(1, createAccounts)

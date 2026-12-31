@@ -86,7 +86,7 @@ class MenuScreenTest {
         composeRule.onNodeWithText("Inspections & QA/QC").performScrollTo().performClick()
         composeRule.onNodeWithText("Offline & Sync").performScrollTo().performClick()
         composeRule.onNodeWithText("About Echno").performScrollTo().performClick()
-        composeRule.onNodeWithContentDescription("Settings").performClick()
+        composeRule.onNodeWithContentDescription("Settings").performScrollTo().performClick()
 
         assertEquals(
             listOf(MenuFeature.Inspections, MenuFeature.Offline, MenuFeature.About, MenuFeature.Settings),
