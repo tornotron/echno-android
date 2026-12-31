@@ -193,16 +193,17 @@ class ProjectListViewModelTest {
 
     @Test
     fun `a project deleted from a later page is noticed, and refresh reloads every page shown`() = runTest {
-        repository.pages[0] = ApiResult.Success(ProjectPage(listOf(project(1)), isLast = false))
-        repository.pages[1] = ApiResult.Success(ProjectPage(listOf(project(2)), isLast = false))
-        repository.pages[2] = ApiResult.Success(ProjectPage(listOf(project(3)), isLast = true))
+        repository.pages[0] = ApiResult.Success(ProjectPage(listOf(project(1)), isLast = false, totalCount = 3))
+        repository.pages[1] = ApiResult.Success(ProjectPage(listOf(project(2)), isLast = false, totalCount = 3))
+        repository.pages[2] = ApiResult.Success(ProjectPage(listOf(project(3)), isLast = true, totalCount = 3))
         val viewModel = ProjectListViewModel(repository, clock)
         advanceUntilIdle()
         viewModel.loadMore()
         advanceUntilIdle()
 
         // Project 2 is deleted, so project 3 moves up onto page 1.
-        repository.pages[1] = ApiResult.Success(ProjectPage(listOf(project(3)), isLast = true))
+        repository.pages[0] = ApiResult.Success(ProjectPage(listOf(project(1)), isLast = false, totalCount = 2))
+        repository.pages[1] = ApiResult.Success(ProjectPage(listOf(project(3)), isLast = true, totalCount = 2))
         clock.advanceBy(ProjectListViewModel.MIN_CHECK_INTERVAL_MS)
         viewModel.checkForUpdates()
         advanceUntilIdle()
@@ -212,7 +213,65 @@ class ProjectListViewModelTest {
         advanceUntilIdle()
 
         assertEquals(ProjectListUiState.Loaded(listOf(project(1), project(3)), canLoadMore = false), viewModel.uiState.value)
-        assertEquals(listOf(0, 1, 0, 1, 0, 1), repository.requests)
+        assertEquals(listOf(0, 1, 0, 0, 1), repository.requests)
+    }
+
+    @Test
+    fun `each check asks for one page, the next one each time`() = runTest {
+        repository.pages[0] = ApiResult.Success(ProjectPage(listOf(project(1)), isLast = false, totalCount = 3))
+        repository.pages[1] = ApiResult.Success(ProjectPage(listOf(project(2)), isLast = false, totalCount = 3))
+        repository.pages[2] = ApiResult.Success(ProjectPage(listOf(project(3)), isLast = true, totalCount = 3))
+        val viewModel = ProjectListViewModel(repository, clock)
+        advanceUntilIdle()
+        repeat(2) {
+            viewModel.loadMore()
+            advanceUntilIdle()
+        }
+        repository.requests.clear()
+
+        repeat(4) {
+            clock.advanceBy(ProjectListViewModel.MIN_CHECK_INTERVAL_MS)
+            viewModel.checkForUpdates()
+            advanceUntilIdle()
+        }
+
+        assertEquals(listOf(0, 1, 2, 0), repository.requests)
+        assertFalse((viewModel.uiState.value as ProjectListUiState.Loaded).updatesAvailable)
+    }
+
+    @Test
+    fun `an edit on a later page is noticed when that page is checked`() = runTest {
+        repository.pages[0] = ApiResult.Success(ProjectPage(listOf(project(1)), isLast = false, totalCount = 2))
+        repository.pages[1] = ApiResult.Success(ProjectPage(listOf(project(2)), isLast = true, totalCount = 2))
+        val viewModel = ProjectListViewModel(repository, clock)
+        advanceUntilIdle()
+        viewModel.loadMore()
+        advanceUntilIdle()
+        repository.pages[1] = ApiResult.Success(ProjectPage(listOf(project(2).copy(name = "Renamed")), isLast = true, totalCount = 2))
+
+        val found =
+            List(2) {
+                clock.advanceBy(ProjectListViewModel.MIN_CHECK_INTERVAL_MS)
+                viewModel.checkForUpdates()
+                advanceUntilIdle()
+                (viewModel.uiState.value as ProjectListUiState.Loaded).updatesAvailable
+            }
+
+        assertEquals(listOf(false, true), found)
+    }
+
+    @Test
+    fun `a project added beyond the pages shown is noticed by the total`() = runTest {
+        repository.pages[0] = ApiResult.Success(ProjectPage(listOf(project(1)), isLast = false, totalCount = 30))
+        val viewModel = ProjectListViewModel(repository, clock)
+        advanceUntilIdle()
+
+        repository.pages[0] = ApiResult.Success(ProjectPage(listOf(project(1)), isLast = false, totalCount = 31))
+        clock.advanceBy(ProjectListViewModel.MIN_CHECK_INTERVAL_MS)
+        viewModel.checkForUpdates()
+        advanceUntilIdle()
+
+        assertTrue((viewModel.uiState.value as ProjectListUiState.Loaded).updatesAvailable)
     }
 
     @Test
