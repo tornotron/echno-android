@@ -203,7 +203,7 @@ chat-only). Home uses polling on resume plus pull-to-refresh; People should do t
 | Shifts / settings / movements | Complete | `/shift-timings`, `/attendance-settings`, `/movement-records` | None |
 | Leave policies (types) | Complete | `/leave-policies` CRUD (create is system-admin only), `/employee/{id}` returns the policies that apply to that employee (gender and length of service) | None |
 | Leave balances | Complete | `GET /leave-balances/employee/{id}/summary?year` (`leaveSecurity.canViewEmployeeBalances`: self, admins, people in the approval chain); stored `leave_balance` rows with opening, accrued, used, pending, carry-forward; transactions; adjust; recalculate | None |
-| Leave requests | Complete | `POST /leave-requests?employeeId` (draft, or submit straight away); `GET /requestId/{id}` (service checks who may read it); `GET /employeeId/{id}` (self only); `GET /organizationId/{orgId}` (system-admin, hr-admin; newest first; **no status filter**); `/pending-approvals[/count]`; submit, cancel, withdraw; `/conflicts`; `/calculate-days` | Optional: status filter on the org listing |
+| Leave requests | Complete | `POST /leave-requests?employeeId` (draft, or submit straight away); `GET /request-id/{requestId}` (service checks who may read it); `GET /employee-id/{employeeId}` (self only); `GET /organization-id/{organizationId}` (system-admin, hr-admin; newest first; **no status filter**); `/pending-approvals[/count]`; submit, cancel, withdraw; `/conflicts`; `/calculate-days` | Optional: status filter on the org listing |
 | Leave approvals | Complete | `/leave-approvals/requests/{id}/{approve, reject, delegate, history, chain, can-approve}`; chain = reporting manager → HR admin → system admin depending on policy (`LeaveApproverRole`) | None |
 | Leave calendar / on-leave count | Complete | `/leave-calendar/{organization, department, employee/{id}, team, grouped}`, `GET /leave-calendar/count?date` → `{"count":n}` (system-admin, hr-admin) | Consider opening the count to project-managers (Q17) |
 | Leave validation | Complete | Start ≤ end, advance notice, how far ahead, min/max days, half-day allowed, balance, overlaps, all-non-working-days (`LeaveRequestValidator`) | **`requiresAttachment` / `attachmentRequiredAfterDays` are stored but I found no enforcement** (only in policy CRUD); confirm before relying on it |
@@ -287,7 +287,7 @@ chat-only). Home uses polling on resume plus pull-to-refresh; People should do t
 ### 6.6 Leave dashboard cards
 
 - **Requests:** existing endpoints cover each role. Optional: a `status` filter and `sort` on
-  `GET /leave-requests/organizationId/{orgId}`.
+  `GET /leave-requests/organization-id/{organizationId}`.
 - **Balance:** the existing summary endpoint covers it. Rules to settle: whose balance (Q8), and
   which number is the denominator. Recommendation: the web's annualQuota + carryForward.
 
@@ -353,7 +353,7 @@ first. Recommendation: show them as Coming soon in the dropdown for People v1.
 
 ### 7.2 Optional changes to existing endpoints
 
-- `GET /api/v1/leave-requests/organizationId/{orgId}`: add `status` (repeatable) and `from`/`to`.
+- `GET /api/v1/leave-requests/organization-id/{organizationId}`: add `status` (repeatable) and `from`/`to`.
 - `GET /api/v1/employee/web/paginated`: add `groupId`, `category`, `managerId`; return 400 on an
   unknown status.
 - `GET /api/v1/leave-calendar/count`: add `project-manager` if Q17 says yes.
