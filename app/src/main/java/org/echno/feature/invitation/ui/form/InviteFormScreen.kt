@@ -65,6 +65,7 @@ import org.echno.feature.people.domain.Department
 import org.echno.feature.people.domain.Employee
 import org.echno.feature.people.domain.EmployeeStatus
 import org.echno.feature.people.ui.labelRes
+import org.echno.feature.roles.domain.AssignableRole
 import org.echno.feature.roles.domain.HeldRole
 import org.echno.feature.roles.ui.AddRoleSheet
 import org.echno.feature.roles.ui.DiscardDialog
@@ -263,7 +264,7 @@ private fun RolesPart(uiState: InviteFormUiState, actions: InviteFormActions, on
         SectionHeader(stringResource(R.string.invite_roles_title), Modifier.padding(top = 4.dp))
         when (val roles = uiState.roles) {
             Stat.Loading -> CircularProgressIndicator(Modifier.size(28.dp), color = MaterialTheme.colorScheme.primary)
-            Stat.NoAccess -> MutedText(stringResource(R.string.invite_roles_no_access))
+            Stat.NoAccess -> MutedText(stringResource(R.string.invite_roles_none_assignable))
             is Stat.Failed -> {
                 MutedText(stringResource(R.string.invite_roles_error, stringResource(roles.error.messageRes())))
                 OutlineButton(stringResource(R.string.action_retry), onClick = actions.onRetryRoles, height = 48.dp)
@@ -474,7 +475,7 @@ private fun InviteFormPreview() {
                     department = Department.Construction
                 ),
                 errors = mapOf(InviteField.Manager to InviteFieldError.Required),
-                roles = Stat.NoAccess
+                roles = Stat.Ready(InviteRoles(listOf(AssignableRole("clerk", "Clerk", null, false)), emptyList()))
             ),
             InviteFormActions()
         )

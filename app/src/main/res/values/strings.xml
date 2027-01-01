@@ -850,7 +850,6 @@
     <string name="invite_manager_error">Couldn\'t load employees. %1$s</string>
     <string name="invite_roles_title">Roles</string>
     <string name="invite_roles_hint">Optional, on top of the role every active employee holds.</string>
-    <string name="invite_roles_no_access">Your role doesn\'t include reading roles, so they\'ll join with the role every employee holds. A System Admin can add others later.</string>
     <string name="invite_roles_none_assignable">None of your roles can give a role to others, so they\'ll join with the role every employee holds.</string>
     <string name="invite_roles_error">Couldn\'t load roles. You can still send the invitation and add roles once they join. %1$s</string>
     <string name="invite_more_show">More Details</string>

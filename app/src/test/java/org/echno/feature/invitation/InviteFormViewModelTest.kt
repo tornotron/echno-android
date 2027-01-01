@@ -18,11 +18,9 @@ import org.echno.feature.people.employee
 import org.echno.feature.people.employeePage
 import org.echno.feature.project.FakeProjectRepository
 import org.echno.feature.roles.FakeRolesRepository
-import org.echno.feature.roles.access
-import org.echno.feature.roles.adminRole
 import org.echno.feature.roles.data.RoleLoader
+import org.echno.feature.roles.domain.AssignableRole
 import org.echno.feature.roles.domain.HeldRole
-import org.echno.feature.roles.role
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -34,16 +32,12 @@ class InviteFormViewModelTest {
     @get:Rule
     val mainDispatcher = MainDispatcherRule()
 
-    private val invitations = FakeInvitationRepository()
+    private val clerk = AssignableRole("clerk", "Clerk", description = null, organizationWideOnly = false)
+    private val invitations = FakeInvitationRepository().apply { assignableRoles = ApiResult.Success(listOf(clerk)) }
+    private val people = FakePeopleRepository().apply { employeePages[0] = employeePage(5, 6) }
 
-    // Reads roles but doesn't edit them: enough to invite with the roles their own may give.
-    private val people =
-        FakePeopleRepository().apply {
-            access = ApiResult.Success(access("team:invite", "access:read"))
-            employeePages[0] = employeePage(5, 6)
-        }
-    private val roles =
-        FakeRolesRepository(roles = listOf(role("everyone", baseline = true), adminRole("clerk", "everyone"), role("clerk"), role("other")))
+    // An HR Admin may invite but not read Roles & Permissions, so the form can't depend on it.
+    private val roles = FakeRolesRepository().apply { readError = AppError.Forbidden(null) }
 
     private fun TestScope.form(): InviteFormViewModel =
         InviteFormViewModel(invitations, people, RoleLoader(roles, people, FakeProjectRepository())).also { advanceUntilIdle() }
@@ -127,17 +121,17 @@ class InviteFormViewModelTest {
     }
 
     @Test
-    fun `offers only the roles the user may give`() = runTest(mainDispatcher.dispatcher) {
+    fun `offers the roles the user may give without access to Roles & Permissions`() = runTest(mainDispatcher.dispatcher) {
         val offered = form().uiState.value.roles
 
-        assertEquals(listOf("clerk"), (offered as Stat.Ready).value.assignable.map { it.id })
+        assertEquals(listOf(clerk), (offered as Stat.Ready).value.assignable)
     }
 
     @Test
-    fun `without access to roles it still sends, with none`() = runTest(mainDispatcher.dispatcher) {
-        roles.readError = AppError.Forbidden(null)
+    fun `when the roles can't be loaded it still sends, with none`() = runTest(mainDispatcher.dispatcher) {
+        invitations.assignableRoles = ApiResult.Failure(AppError.Network)
         val viewModel = form()
-        assertEquals(Stat.NoAccess, viewModel.uiState.value.roles)
+        assertEquals(Stat.Failed(AppError.Network), viewModel.uiState.value.roles)
         viewModel.fillIn()
         viewModel.send()
         advanceUntilIdle()

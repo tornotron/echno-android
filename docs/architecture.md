@@ -206,10 +206,10 @@ from the employee list, for a role with `team:invite` across the organization, a
 one makes no employee: the backend emails a link and creates the employee at the person's first sign-in after
 they accept (see Organizations under the session, above), with the job and roles from the form and the name
 and phone from their own account (so the form doesn't ask for those). The email goes out after the request
-answers, so the list says when it hasn't gone yet. Resending an expired invitation gives it a new link. Roles
-need `access:read`, which the backend doesn't give HR Admin by default: without it the form says so and
-invites with no extra role. Departments are the web app's list, except IT, which the backend refuses here for
-being under three letters.
+answers, so the list says when it hasn't gone yet. Resending an expired invitation gives it a new link. The
+roles offered come from `/api/v1/invitations/web/assignable-roles`, which needs `team:invite` only: the roles
+of Roles & Permissions need `access:read`, which the backend doesn't give HR Admin by default. Departments are
+the web app's list, except IT, which the backend refuses here for being under three letters.
 
 New modules (materials, inspections…) are reached from Menu. Each one not built yet is a `MenuFeature`: its row (or the
 Settings gear) pushes the `ComingSoon` route, a `ComingSoonScreen` with a back arrow. When a module

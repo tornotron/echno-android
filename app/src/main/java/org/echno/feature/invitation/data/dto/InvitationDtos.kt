@@ -39,6 +39,15 @@ data class InvitationDto(
     val emailDelivery: String? = null
 )
 
+/** A role the caller may give in an invitation. */
+@Serializable
+data class AssignableRoleDto(
+    val id: String,
+    val name: String? = null,
+    val description: String? = null,
+    val organizationWideOnly: Boolean = false
+)
+
 /** The times are `09:00:00`. */
 @Serializable
 data class ShiftTimingDto(val id: Long, val shiftName: String? = null, val startTime: String? = null, val endTime: String? = null)

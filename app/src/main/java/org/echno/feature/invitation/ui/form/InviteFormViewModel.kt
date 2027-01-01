@@ -27,8 +27,8 @@ import org.echno.feature.people.domain.Department
 import org.echno.feature.people.domain.Employee
 import org.echno.feature.people.domain.EmployeeStatus
 import org.echno.feature.roles.data.RoleLoader
+import org.echno.feature.roles.domain.AssignableRole
 import org.echno.feature.roles.domain.HeldRole
-import org.echno.feature.roles.domain.OrgRole
 import org.echno.feature.roles.domain.ProjectName
 
 /** What the form holds. [salary] as typed. */
@@ -50,15 +50,14 @@ enum class InviteField { Email, Designation, Department, Manager, Salary }
 enum class InviteFieldError { Required, EmailFormat, TooShort, Amount }
 
 /** The roles the user may give, and the projects to give them on (null when those couldn't be read). */
-data class InviteRoles(val assignable: List<OrgRole>, val projects: List<ProjectName>?)
+data class InviteRoles(val assignable: List<AssignableRole>, val projects: List<ProjectName>?)
 
 /** Looking for the person to report to: what is typed, and the active employees it finds. */
 data class ManagerSearch(val query: String = "", val results: Stat<List<Employee>> = Stat.Loading)
 
 /**
- * The invite form. [roles] is [Stat.NoAccess] for someone who may invite but not read roles (an HR Admin, as the
- * backend sets that role up). [managerRequired] until it turns out nobody is there to report to. [done] once
- * the invitation is recorded.
+ * The invite form. [managerRequired] until it turns out nobody is there to report to. [done] once the
+ * invitation is recorded.
  */
 data class InviteFormUiState(
     val initial: InviteDraft,
@@ -193,11 +192,12 @@ class InviteFormViewModel @Inject constructor(
 
     private suspend fun fetchRoles(): ApiResult<InviteRoles> = coroutineScope {
         val projects = async { roleLoader.projects() }
-        when (val directory = roleLoader.directory()) {
-            is ApiResult.Success -> directory.map { InviteRoles(it.roles.filter(it::canInviteWith), projects.await()) }
+        // Not the roles of Roles & Permissions: those need access:read, which someone who may invite can lack.
+        when (val assignable = invitations.getAssignableRoles()) {
+            is ApiResult.Success -> ApiResult.Success(InviteRoles(assignable.data, projects.await()))
             is ApiResult.Failure -> {
                 projects.cancel()
-                directory
+                assignable
             }
         }
     }

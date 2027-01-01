@@ -205,7 +205,7 @@ private fun UserBody(view: UserAccessView, uiState: UserAccessUiState, actions: 
     }
     if (adding) {
         AddRoleSheet(
-            roles = view.assignableRoles,
+            roles = view.assignableRoles.map { it.toAssignable() },
             projects = view.projects,
             held = uiState.roles,
             onAdd = { roleId, projectId ->

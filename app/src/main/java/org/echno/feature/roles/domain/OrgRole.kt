@@ -39,7 +39,18 @@ data class OrgRole(
 
     /** How many people hold it, each counted once however many projects they hold it on. */
     val holderCount: Int get() = assignments.distinctBy { it.employeeId }.size
+
+    fun toAssignable() = AssignableRole(id, name, details.description, organizationWideOnly)
 }
+
+/** What choosing a role to give someone takes. All that is known of a role to those who can't read the roles themselves. */
+data class AssignableRole(
+    val id: String,
+    val name: String,
+    val description: String?,
+    /** Can't be given on one project yet. */
+    val organizationWideOnly: Boolean
+)
 
 /** A role a person holds, on one project or, with none, across the organization. */
 data class HeldRole(val roleId: String, val projectId: Long?)
@@ -79,11 +90,11 @@ data class RoleDirectory(val access: PeopleAccess, val roles: List<OrgRole>) {
 
     fun heldByUser(role: OrgRole): Boolean = access.employeeId != null && role.assignments.any { it.employeeId == access.employeeId }
 
-    /** Can invite someone with this role: any role of the user's lists it. The baseline is never given: everyone has it. */
-    fun canInviteWith(role: OrgRole): Boolean = !role.baseline && role.id in assignableIds
-
-    /** Can give this role to people, or take it from them. */
-    fun canAssign(role: OrgRole): Boolean = access.canEditRoles && canInviteWith(role)
+    /**
+     * Can give this role to people, or take it from them: any role of the user's lists it. The baseline is never
+     * given: everyone has it.
+     */
+    fun canAssign(role: OrgRole): Boolean = access.canEditRoles && !role.baseline && role.id in assignableIds
 
     fun canEditDetails(role: OrgRole): Boolean = canAssign(role) && !role.system
 

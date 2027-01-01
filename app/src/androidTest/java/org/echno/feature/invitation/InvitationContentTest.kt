@@ -18,6 +18,7 @@ import org.echno.feature.invitation.ui.form.InviteDraft
 import org.echno.feature.invitation.ui.form.InviteFormActions
 import org.echno.feature.invitation.ui.form.InviteFormContent
 import org.echno.feature.invitation.ui.form.InviteFormUiState
+import org.echno.feature.invitation.ui.form.InviteRoles
 import org.echno.feature.invitation.ui.list.InvitationListActions
 import org.echno.feature.invitation.ui.list.InvitationListContent
 import org.echno.feature.invitation.ui.list.InvitationListUiState
@@ -43,7 +44,7 @@ class InvitationContentTest {
         composeRule.setContent {
             EchnoTheme {
                 InviteFormContent(
-                    uiState = InviteFormUiState(initial = empty, draft = draft, roles = Stat.NoAccess),
+                    uiState = InviteFormUiState(initial = empty, draft = draft, roles = Stat.Ready(InviteRoles(emptyList(), null))),
                     actions = InviteFormActions(onClose = { closes++ }, onDepartmentChange = { departments += it }),
                     layoutWidth = LayoutWidth.Compact
                 )
@@ -68,7 +69,7 @@ class InvitationContentTest {
     fun saysWhyRolesCantBeGiven() {
         showForm()
 
-        composeRule.onNodeWithText("Your role doesn't include reading roles", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("None of your roles can give a role to others", substring = true).performScrollTo().assertIsDisplayed()
     }
 
     @Test

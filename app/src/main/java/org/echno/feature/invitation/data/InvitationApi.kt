@@ -1,5 +1,7 @@
 package org.echno.feature.invitation.data
 
+import org.echno.core.network.dto.PageDto
+import org.echno.feature.invitation.data.dto.AssignableRoleDto
 import org.echno.feature.invitation.data.dto.InvitationDto
 import org.echno.feature.invitation.data.dto.InvitationRequestDto
 import org.echno.feature.invitation.data.dto.ShiftTimingDto
@@ -26,6 +28,13 @@ interface InvitationApi {
     /** Newest first, without a total or a "last" flag. */
     @GET("api/v1/invitations/web")
     suspend fun getInvitations(@Query("pageNo") pageNo: Int, @Query("pageSize") pageSize: Int): List<InvitationDto>
+
+    /**
+     * The roles the caller may give in an invitation, by name, without the one every employee holds. Unlike
+     * `access/web/roles` it doesn't need `access:read`. The same rule checks the roles when one is sent.
+     */
+    @GET("api/v1/invitations/web/assignable-roles")
+    suspend fun getAssignableRoles(@Query("pageNo") pageNo: Int, @Query("pageSize") pageSize: Int): PageDto<AssignableRoleDto>
 
     /** Sends the same link again. An expired invitation gets a new link and expiry instead. */
     @POST("api/v1/invitations/web/{id}/resend")

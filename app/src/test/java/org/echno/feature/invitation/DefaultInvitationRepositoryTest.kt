@@ -18,6 +18,7 @@ import org.echno.feature.invitation.domain.InvitationStatus
 import org.echno.feature.invitation.domain.NewInvitation
 import org.echno.feature.invitation.domain.Shift
 import org.echno.feature.people.domain.EmployeeStatus
+import org.echno.feature.roles.domain.AssignableRole
 import org.echno.feature.roles.domain.HeldRole
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -163,6 +164,36 @@ class DefaultInvitationRepositoryTest {
         assertEquals("/api/v1/invitations/web/i-1/resend", server.takeRequest().target)
         assertEquals("/api/v1/invitations/web/i-1/revoke", server.takeRequest().target)
         assertEquals(InvitationStatus.Revoked, (revoked as ApiResult.Success).data.status)
+    }
+
+    @Test
+    fun `reads every page of the roles the user may give`() = runTest {
+        server.enqueue(
+            json(
+                """{"content":[{"id":"role-a","name":"Clerk","slug":"clerk","subtitle":null,"description":"Keeps the books",
+                |"organizationWideOnly":true}],"page":0,"size":100,"totalElements":2,"totalPages":2}
+                """.trimMargin()
+            )
+        )
+        server.enqueue(
+            json(
+                """{"content":[{"id":"role-b","name":"Site Engineer","slug":"site-engineer","organizationWideOnly":false}],
+                |"page":1,"size":100,"totalElements":2,"totalPages":2}
+                """.trimMargin()
+            )
+        )
+
+        val roles = (repository.getAssignableRoles() as ApiResult.Success).data
+
+        assertEquals("/api/v1/invitations/web/assignable-roles?pageNo=0&pageSize=100", server.takeRequest().target)
+        assertEquals("/api/v1/invitations/web/assignable-roles?pageNo=1&pageSize=100", server.takeRequest().target)
+        assertEquals(
+            listOf(
+                AssignableRole("role-a", "Clerk", "Keeps the books", organizationWideOnly = true),
+                AssignableRole("role-b", "Site Engineer", null, organizationWideOnly = false)
+            ),
+            roles
+        )
     }
 
     @Test

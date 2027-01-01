@@ -33,8 +33,8 @@ import org.echno.R
 import org.echno.core.designsystem.component.PrimaryButton
 import org.echno.core.designsystem.component.RowActionButton
 import org.echno.core.designsystem.component.cardBorder
+import org.echno.feature.roles.domain.AssignableRole
 import org.echno.feature.roles.domain.HeldRole
-import org.echno.feature.roles.domain.OrgRole
 import org.echno.feature.roles.domain.ProjectName
 
 // Giving someone roles: shared by a person's own page and the form that invites them.
@@ -74,13 +74,13 @@ internal fun HeldRoleCard(name: String, place: String, onRemove: (() -> Unit)?) 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AddRoleSheet(
-    roles: List<OrgRole>,
+    roles: List<AssignableRole>,
     projects: List<ProjectName>?,
     held: List<HeldRole>,
     onAdd: (String, Long?) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var chosen by remember { mutableStateOf<OrgRole?>(null) }
+    var chosen by remember { mutableStateOf<AssignableRole?>(null) }
     var projectId by remember { mutableStateOf<Long?>(null) }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -92,7 +92,7 @@ internal fun AddRoleSheet(
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.roles_add), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
                 roles.forEach { role ->
-                    ChoiceRow(role.name, role.details.description, selected = role.id == chosen?.id) {
+                    ChoiceRow(role.name, role.description, selected = role.id == chosen?.id) {
                         chosen = role
                         projectId = null
                     }

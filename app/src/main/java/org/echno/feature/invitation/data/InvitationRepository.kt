@@ -7,6 +7,7 @@ import java.time.format.DateTimeParseException
 import javax.inject.Inject
 import org.echno.core.network.ApiResult
 import org.echno.core.network.safeApiCall
+import org.echno.feature.invitation.data.dto.AssignableRoleDto
 import org.echno.feature.invitation.data.dto.InvitationDto
 import org.echno.feature.invitation.data.dto.InvitationRequestDto
 import org.echno.feature.invitation.data.dto.InvitationRoleDto
@@ -17,6 +18,7 @@ import org.echno.feature.invitation.domain.InvitationPage
 import org.echno.feature.invitation.domain.InvitationStatus
 import org.echno.feature.invitation.domain.NewInvitation
 import org.echno.feature.invitation.domain.Shift
+import org.echno.feature.roles.domain.AssignableRole
 
 interface InvitationRepository {
     /** Invites someone by email. They become an employee when they accept, not now. */
@@ -30,6 +32,9 @@ interface InvitationRepository {
 
     /** Stops the link working. Gives the invitation as it now stands. */
     suspend fun revoke(id: String): ApiResult<Invitation>
+
+    /** Every role the user may give in an invitation, by name. Needs no access to Roles & Permissions. */
+    suspend fun getAssignableRoles(): ApiResult<List<AssignableRole>>
 
     /** The organization's shifts, by name. */
     suspend fun getShifts(): ApiResult<List<Shift>>
@@ -49,8 +54,25 @@ class DefaultInvitationRepository @Inject constructor(private val api: Invitatio
 
     override suspend fun revoke(id: String): ApiResult<Invitation> = safeApiCall { api.revoke(id).toDomain() }
 
+    override suspend fun getAssignableRoles(): ApiResult<List<AssignableRole>> = safeApiCall {
+        val roles = mutableListOf<AssignableRole>()
+        for (pageNo in 0 until ROLE_MAX_PAGES) {
+            val page = api.getAssignableRoles(pageNo, ROLE_PAGE_SIZE)
+            page.content.mapTo(roles) { it.toDomain() }
+            if (page.isLast) break
+        }
+        roles.distinctBy { it.id }
+    }
+
     override suspend fun getShifts(): ApiResult<List<Shift>> =
         safeApiCall { api.getShifts().map { it.toDomain() }.sortedBy { it.name.lowercase() } }
+
+    private companion object {
+        const val ROLE_PAGE_SIZE = 100
+
+        /** Stops a server that never says "last". */
+        const val ROLE_MAX_PAGES = 20
+    }
 }
 
 private fun NewInvitation.toRequest() = InvitationRequestDto(
@@ -79,6 +101,13 @@ internal fun InvitationDto.toDomain() = Invitation(
     sentAt = sentAt.toInstantOrNull(),
     acceptedAt = acceptedAt.toInstantOrNull(),
     emailFailed = emailDelivery == "FAILED"
+)
+
+private fun AssignableRoleDto.toDomain() = AssignableRole(
+    id = id,
+    name = name.orBlankNull() ?: id,
+    description = description.orBlankNull(),
+    organizationWideOnly = organizationWideOnly
 )
 
 private fun ShiftTimingDto.toDomain() =

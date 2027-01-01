@@ -8,6 +8,7 @@ import org.echno.feature.invitation.domain.InvitationPage
 import org.echno.feature.invitation.domain.InvitationStatus
 import org.echno.feature.invitation.domain.NewInvitation
 import org.echno.feature.invitation.domain.Shift
+import org.echno.feature.roles.domain.AssignableRole
 
 /** Answers with whatever the test set, and records what was asked. */
 class FakeInvitationRepository : InvitationRepository {
@@ -17,6 +18,7 @@ class FakeInvitationRepository : InvitationRepository {
     val pages = mutableMapOf<Int, ApiResult<InvitationPage>>()
     var resendResult: ApiResult<Invitation> = ApiResult.Failure(AppError.Network)
     var revokeResult: ApiResult<Invitation> = ApiResult.Failure(AppError.Network)
+    var assignableRoles: ApiResult<List<AssignableRole>> = ApiResult.Success(emptyList())
     var shifts: ApiResult<List<Shift>> = ApiResult.Success(emptyList())
 
     val invited = mutableListOf<NewInvitation>()
@@ -35,6 +37,8 @@ class FakeInvitationRepository : InvitationRepository {
     override suspend fun resend(id: String): ApiResult<Invitation> = resendResult
 
     override suspend fun revoke(id: String): ApiResult<Invitation> = revokeResult
+
+    override suspend fun getAssignableRoles(): ApiResult<List<AssignableRole>> = assignableRoles
 
     override suspend fun getShifts(): ApiResult<List<Shift>> = shifts
 }
