@@ -38,6 +38,10 @@
     <string name="register_show_password">Show Password</string>
     <string name="register_hide_password">Hide Password</string>
     <string name="register_terms">I agree to the Terms of Service and Privacy Policy</string>
+    <string name="register_read_terms">Read the Terms of Service</string>
+    <string name="register_read_privacy">Read the Privacy Policy</string>
+    <string name="url_terms" translatable="false">https://echno.in/terms</string>
+    <string name="url_privacy" translatable="false">https://echno.in/privacy</string>
     <string name="register_have_account">Already have an Account? Sign In</string>
     <string name="action_ok">OK</string>
     <string name="action_cancel">Cancel</string>
@@ -909,5 +913,6 @@
     <string name="error_rate_limited">Too many requests. Wait a moment and try again.</string>
     <string name="error_server">Something went wrong on the server. Try again later.</string>
     <string name="error_unknown">Something went wrong. Try again.</string>
+    <string name="error_no_app_to_open">No app on this device can open this.</string>
 
 </resources>
