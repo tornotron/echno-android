@@ -26,6 +26,20 @@ fun local(key: String, default: String): String = localProperties.getProperty(ke
 // escaped before quotes so a stray `"` or `\` cannot break the generated BuildConfig.java.
 fun localJavaString(key: String, default: String): String = "\"" + local(key, default).replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
+// Release signing comes only from the environment, so no key or password ever lives in the
+// repository. CI sets these from repository secrets (.github/workflows/release-apk.yml). Without
+// ECHNO_SIGNING_STORE_FILE a release build stays unsigned, as the pull request checks expect.
+fun env(name: String): String? = providers.environmentVariable(name).orNull?.takeIf { it.isNotBlank() }
+
+fun requiredEnv(name: String): String = env(name) ?: error("$name must be set when ECHNO_SIGNING_STORE_FILE is set")
+
+val releaseStoreFile = env("ECHNO_SIGNING_STORE_FILE")
+
+// CI stamps each build so the next one installs over the last: the version code from the run
+// number, the version name from the tag. Local builds keep the defaults in defaultConfig.
+val ciVersionCode = env("ECHNO_VERSION_CODE")?.toInt()
+val ciVersionName = env("ECHNO_VERSION_NAME")
+
 android {
     namespace = "org.echno"
     compileSdk {
@@ -81,8 +95,21 @@ android {
         }
     }
 
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storeType = "pkcs12"
+                storePassword = requiredEnv("ECHNO_SIGNING_STORE_PASSWORD")
+                keyAlias = requiredEnv("ECHNO_SIGNING_KEY_ALIAS")
+                keyPassword = requiredEnv("ECHNO_SIGNING_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             optimization {
                 enable = true
             }
@@ -152,6 +179,10 @@ val devCleartextHosts =
 
 androidComponents {
     onVariants { variant ->
+        variant.outputs.forEach { output ->
+            ciVersionCode?.let { output.versionCode.set(it) }
+            ciVersionName?.let { output.versionName.set(it) }
+        }
         // Each build has its own application id (org.echno.dev, org.echno.staging, org.echno), so each
         // gets its own sign-in redirect and Android never asks which installed app should finish a login.
         // AppAuth's redirect activity registers for the appAuthRedirectScheme placeholder.
