@@ -84,12 +84,11 @@ class ProjectListViewModel @Inject constructor(private val repository: ProjectRe
         _uiState.value = state.copy(loadingMore = true, loadMoreError = null)
         job =
             viewModelScope.launch {
-                val result = repository.getProjects(nextPage, PAGE_SIZE)
+                val result = fetchNextNewPage(known = state.projects.mapTo(HashSet()) { it.id })
                 _uiState.update { current ->
                     if (current !is ProjectListUiState.Loaded) return@update current
                     when (result) {
                         is ApiResult.Success -> {
-                            nextPage++
                             // A project created since the last page shifts the rest along by one, so the
                             // new page can repeat the last project already shown.
                             val known = current.projects.mapTo(HashSet()) { it.id }
@@ -103,6 +102,22 @@ class ProjectListViewModel @Inject constructor(private val repository: ProjectRe
                     }
                 }
             }
+    }
+
+    /**
+     * The next page that has a project not in [known]. Projects created meanwhile can shift so many along that
+     * a whole page repeats what is shown; the list wouldn't change, so nothing would ask for the page after it.
+     */
+    private suspend fun fetchNextNewPage(known: Set<Long>): ApiResult<ProjectPage> {
+        var pagesLeft = MAX_PAGES_AT_ONCE
+        while (true) {
+            val result = repository.getProjects(nextPage, PAGE_SIZE)
+            if (result !is ApiResult.Success) return result
+            nextPage++
+            val page = result.data
+            val onlyRepeats = page.projects.isNotEmpty() && page.projects.all { it.id in known }
+            if (!onlyRepeats || page.isLast || --pagesLeft == 0) return result
+        }
     }
 
     /**
@@ -218,6 +233,9 @@ class ProjectListViewModel @Inject constructor(private val repository: ProjectRe
 
     companion object {
         const val PAGE_SIZE = 20
+
+        /** How many pages that bring nothing new are read through before stopping, in case they never end. */
+        const val MAX_PAGES_AT_ONCE = 5
 
         /** A check this soon after the last sync is skipped: nothing is likely to have changed. */
         const val MIN_CHECK_INTERVAL_MS = 10_000L
