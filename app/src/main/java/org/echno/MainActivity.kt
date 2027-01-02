@@ -10,6 +10,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import org.echno.core.designsystem.theme.EchnoTheme
+import org.echno.core.network.requestLocalNetworkAccess
 import org.echno.navigation.EchnoNavDisplay
 
 /**
@@ -26,6 +27,7 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) requestLocalNetworkAccess()
         setContent {
             val sessionState by viewModel.sessionState.collectAsStateWithLifecycle()
             val canSwitchOrganization by viewModel.canSwitchOrganization.collectAsStateWithLifecycle()

@@ -19,11 +19,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -50,6 +48,7 @@ import org.echno.core.ui.TabletPreviews
 import org.echno.core.ui.currentLayoutWidth
 import org.echno.core.ui.messageRes
 import org.echno.core.ui.rememberContactLauncher
+import org.echno.core.ui.rememberLinkOpener
 import org.echno.feature.project.domain.Project
 import org.echno.feature.project.domain.ProjectAttachment
 import org.echno.feature.project.domain.ProjectDetail
@@ -58,7 +57,6 @@ import org.echno.feature.project.domain.ProjectTask
 import org.echno.feature.project.domain.ProjectType
 import org.echno.feature.project.domain.TaskStatus
 import org.echno.feature.project.domain.TeamMember
-import timber.log.Timber
 
 @Composable
 fun ProjectDetailScreen(
@@ -358,22 +356,6 @@ private fun record(detail: ProjectDetail): String? = listOfNotNull(
     detail.createdOn?.let { stringResource(R.string.project_created_on, it.format(projectDateFormat())) },
     detail.updatedOn?.let { stringResource(R.string.project_updated_on, it.format(projectDateFormat())) }
 ).joinToString(" · ").ifEmpty { null }
-
-/** Opens an attachment's link in whatever app handles it, usually the browser. */
-@Composable
-private fun rememberLinkOpener(): (String) -> Unit {
-    val uriHandler = LocalUriHandler.current
-    return remember(uriHandler) {
-        { url ->
-            try {
-                uriHandler.openUri(url)
-            } catch (e: IllegalArgumentException) {
-                // No app on the device opens it. The link is signed, so it isn't logged.
-                Timber.w(e, "No app to open an attachment")
-            }
-        }
-    }
-}
 
 private val previewDetail =
     ProjectDetail(

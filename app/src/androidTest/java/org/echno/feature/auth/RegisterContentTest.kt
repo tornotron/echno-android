@@ -1,8 +1,12 @@
 package org.echno.feature.auth
 
+import android.util.SparseArray
+import android.view.View
+import android.view.autofill.AutofillValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
@@ -24,6 +28,7 @@ import org.echno.feature.auth.domain.RegistrationField
 import org.echno.feature.auth.ui.register.RegisterContent
 import org.echno.feature.auth.ui.register.RegisterUiState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -37,19 +42,23 @@ class RegisterContentTest {
 
     private var state by mutableStateOf(RegisterUiState())
     private var submits = 0
+    private lateinit var view: View
+    private val openedLinks = mutableListOf<String>()
 
     // The layout is pinned, so the tests behave the same on a phone and a tablet emulator.
     private fun show(initial: RegisterUiState = RegisterUiState(), layoutWidth: LayoutWidth = LayoutWidth.Compact) {
         state = initial
         composeRule.setContent {
+            view = LocalView.current
             EchnoTheme {
                 RegisterContent(
                     uiState = state,
-                    onFormChange = { state = state.copy(form = it) },
+                    onFormChange = { change -> state = state.copy(form = change(state.form)) },
                     onSubmit = { submits++ },
                     onSubmitErrorShown = {},
                     onBack = {},
-                    layoutWidth = layoutWidth
+                    layoutWidth = layoutWidth,
+                    onOpenLink = { openedLinks += it }
                 )
             }
         }
@@ -66,6 +75,26 @@ class RegisterContentTest {
         assertEquals("asha@example.com", state.form.email)
     }
 
+    /** Hands several values over at once through [View.autofill], the call Android's autofill makes. */
+    @Test
+    fun autofill_keepsEveryFieldItFills() {
+        show()
+        fun idOf(label: String) = composeRule.onNode(hasSetTextAction() and hasContentDescription(label)).fetchSemanticsNode().id
+        val values =
+            SparseArray<AutofillValue>().apply {
+                put(idOf("Full Name"), AutofillValue.forText("Asha Menon"))
+                put(idOf("Email"), AutofillValue.forText("asha@example.com"))
+                put(idOf("Phone"), AutofillValue.forText("+919999999999"))
+            }
+
+        composeRule.runOnUiThread { view.autofill(values) }
+        composeRule.waitForIdle()
+
+        assertEquals("Asha Menon", state.form.fullName)
+        assertEquals("asha@example.com", state.form.email)
+        assertEquals("+919999999999", state.form.phone)
+    }
+
     @Test
     fun choices_setGenderRoleAndTerms() {
         show()
@@ -79,6 +108,17 @@ class RegisterContentTest {
         assertEquals(AccountRole.HrManager, state.form.role)
         assertTrue(state.form.acceptedTerms)
         composeRule.onNodeWithText("I agree to the Terms of Service and Privacy Policy").assertIsOn()
+    }
+
+    @Test
+    fun termsAndPrivacy_openTheirDocuments_withoutTickingTheBox() {
+        show()
+
+        composeRule.onNodeWithText("Read the Terms of Service").performScrollTo().performClick()
+        composeRule.onNodeWithText("Read the Privacy Policy").performScrollTo().performClick()
+
+        assertEquals(listOf("https://echno.in/terms", "https://echno.in/privacy"), openedLinks)
+        assertFalse(state.form.acceptedTerms)
     }
 
     @Test

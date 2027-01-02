@@ -131,7 +131,7 @@ class HomeContentTest {
         show(loaded.copy(portfolio = Stat.Failed(AppError.Network)))
 
         composeRule.onNodeWithText("Couldn't load your projects").assertIsDisplayed()
-        composeRule.onNodeWithText("Retry").performScrollTo().performClick()
+        composeRule.onNodeWithText("Try Again").performScrollTo().performClick()
         composeRule.onNodeWithText("Quick Actions").performScrollTo().assertIsDisplayed()
 
         assertEquals(1, retries)

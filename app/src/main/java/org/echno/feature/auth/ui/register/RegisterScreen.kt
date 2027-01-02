@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -86,6 +87,7 @@ import org.echno.core.ui.LayoutWidth
 import org.echno.core.ui.TabletPreviews
 import org.echno.core.ui.currentLayoutWidth
 import org.echno.core.ui.messageRes
+import org.echno.core.ui.rememberLinkOpener
 import org.echno.feature.auth.domain.AccountRole
 import org.echno.feature.auth.domain.FieldError
 import org.echno.feature.auth.domain.Gender
@@ -124,12 +126,13 @@ fun RegisterScreen(
 @Composable
 fun RegisterContent(
     uiState: RegisterUiState,
-    onFormChange: (RegistrationForm) -> Unit,
+    onFormChange: ((RegistrationForm) -> RegistrationForm) -> Unit,
     onSubmit: () -> Unit,
     onSubmitErrorShown: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    layoutWidth: LayoutWidth = currentLayoutWidth()
+    layoutWidth: LayoutWidth = currentLayoutWidth(),
+    onOpenLink: (String) -> Unit = rememberLinkOpener()
 ) {
     val wide = layoutWidth == LayoutWidth.Expanded
     val snackbarHostState = remember { SnackbarHostState() }
@@ -163,7 +166,7 @@ fun RegisterContent(
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.TopCenter) {
-            RegisterForm(uiState, onFormChange, onSubmit, onSignIn = onBack, wide = wide)
+            RegisterForm(uiState, onFormChange, onSubmit, onSignIn = onBack, onOpenLink = onOpenLink, wide = wide)
         }
     }
 }
@@ -171,9 +174,10 @@ fun RegisterContent(
 @Composable
 private fun RegisterForm(
     uiState: RegisterUiState,
-    onFormChange: (RegistrationForm) -> Unit,
+    onFormChange: ((RegistrationForm) -> RegistrationForm) -> Unit,
     onSubmit: () -> Unit,
     onSignIn: () -> Unit,
+    onOpenLink: (String) -> Unit,
     wide: Boolean
 ) {
     val form = uiState.form
@@ -186,7 +190,7 @@ private fun RegisterForm(
             {
                 FormTextField(
                     value = form.fullName,
-                    onValueChange = { onFormChange(form.copy(fullName = it)) },
+                    onValueChange = { value -> onFormChange { it.copy(fullName = value) } },
                     label = R.string.register_full_name,
                     error = errors[RegistrationField.FullName],
                     enabled = enabled,
@@ -197,7 +201,7 @@ private fun RegisterForm(
             {
                 FormTextField(
                     value = form.username,
-                    onValueChange = { onFormChange(form.copy(username = it)) },
+                    onValueChange = { value -> onFormChange { it.copy(username = value) } },
                     label = R.string.register_username,
                     error = errors[RegistrationField.Username],
                     enabled = enabled,
@@ -213,7 +217,7 @@ private fun RegisterForm(
             {
                 FormTextField(
                     value = form.email,
-                    onValueChange = { onFormChange(form.copy(email = it)) },
+                    onValueChange = { value -> onFormChange { it.copy(email = value) } },
                     label = R.string.register_email,
                     error = errors[RegistrationField.Email],
                     enabled = enabled,
@@ -224,7 +228,7 @@ private fun RegisterForm(
             {
                 FormTextField(
                     value = form.phone,
-                    onValueChange = { onFormChange(form.copy(phone = it)) },
+                    onValueChange = { value -> onFormChange { it.copy(phone = value) } },
                     label = R.string.register_phone,
                     error = errors[RegistrationField.Phone],
                     enabled = enabled,
@@ -234,15 +238,15 @@ private fun RegisterForm(
                 )
             },
             {
-                DateOfBirthField(form.dateOfBirth, errors[RegistrationField.DateOfBirth], enabled) {
-                    onFormChange(form.copy(dateOfBirth = it))
+                DateOfBirthField(form.dateOfBirth, errors[RegistrationField.DateOfBirth], enabled) { value ->
+                    onFormChange { it.copy(dateOfBirth = value) }
                 }
             },
-            { GenderField(form.gender, errors[RegistrationField.Gender], enabled) { onFormChange(form.copy(gender = it)) } },
+            { GenderField(form.gender, errors[RegistrationField.Gender], enabled) { value -> onFormChange { it.copy(gender = value) } } },
             {
                 PasswordField(
                     value = form.password,
-                    onValueChange = { onFormChange(form.copy(password = it)) },
+                    onValueChange = { value -> onFormChange { it.copy(password = value) } },
                     label = R.string.register_password,
                     error = errors[RegistrationField.Password],
                     enabled = enabled,
@@ -253,14 +257,14 @@ private fun RegisterForm(
             {
                 PasswordField(
                     value = form.confirmPassword,
-                    onValueChange = { onFormChange(form.copy(confirmPassword = it)) },
+                    onValueChange = { value -> onFormChange { it.copy(confirmPassword = value) } },
                     label = R.string.register_confirm_password,
                     error = errors[RegistrationField.ConfirmPassword],
                     enabled = enabled,
                     imeAction = ImeAction.Done
                 )
             },
-            { RoleField(form.role, errors[RegistrationField.Role], enabled) { onFormChange(form.copy(role = it)) } }
+            { RoleField(form.role, errors[RegistrationField.Role], enabled) { value -> onFormChange { it.copy(role = value) } } }
         )
 
     Column(
@@ -290,7 +294,10 @@ private fun RegisterForm(
         } else {
             fields.forEach { it() }
         }
-        TermsCheckbox(form.acceptedTerms, errors[RegistrationField.Terms], enabled) { onFormChange(form.copy(acceptedTerms = it)) }
+        TermsCheckbox(form.acceptedTerms, errors[RegistrationField.Terms], enabled) { value ->
+            onFormChange { it.copy(acceptedTerms = value) }
+        }
+        TermsLinks(onOpenLink)
         if (!wide) {
             PrimaryButton(
                 stringResource(R.string.action_create_account),
@@ -524,6 +531,21 @@ private fun TermsCheckbox(checked: Boolean, error: FieldError?, enabled: Boolean
             )
         }
         FieldMessage(error?.message())
+    }
+}
+
+/** The two documents the checkbox is about. Their own buttons, so TalkBack reaches each apart from the checkbox. */
+@Composable
+private fun TermsLinks(onOpenLink: (String) -> Unit) {
+    val terms = stringResource(R.string.url_terms)
+    val privacy = stringResource(R.string.url_privacy)
+    FlowRow {
+        TextButton(onClick = { onOpenLink(terms) }, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.register_read_terms), style = MaterialTheme.typography.labelMedium)
+        }
+        TextButton(onClick = { onOpenLink(privacy) }, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.register_read_privacy), style = MaterialTheme.typography.labelMedium)
+        }
     }
 }
 

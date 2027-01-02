@@ -57,7 +57,8 @@ wildcard on a public client.
 `localhost` on a phone or emulator is the device itself, not your computer. The `dev` build reaches
 a local Keycloak at `http://10.0.2.2:8180/realms/echno-realm`, the emulator's alias for your
 computer. On a phone, point `echno.dev.authIssuer` in `local.properties` at your computer's LAN
-address ([README](../README.md#local-overrides)).
+address ([README](../README.md#local-overrides)). On Android 17, allow the `dev` build's request for
+local network access; without it, sign-in times out.
 
 ## 4. Logout settings
 

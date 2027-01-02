@@ -56,6 +56,8 @@ Run these before opening or updating a pull request:
 ./gradlew connectedDevDebugAndroidTest   # with an emulator or phone connected
 ```
 
+GitHub Actions runs both on every pull request, the device tests on an Android 15 emulator.
+
 To run ktlint, the Kotlin compile and the unit tests on every commit of the branch (the full checks
 above still run on the branch tip):
 

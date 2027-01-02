@@ -107,6 +107,25 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `a refresh that can't reload the projects still finishes a count it interrupted`() = runTest {
+        repository.portfolio = ApiResult.Success(portfolio)
+        repository.issues[1] = ApiResult.Success(IssueCounts(open = 5, blocked = 1))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.selectScope(PortfolioScope.OneProject(1))
+        assertEquals(Stat.Loading, viewModel.uiState.value.issues)
+        repository.portfolio = ApiResult.Failure(AppError.Network)
+        viewModel.refresh()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(Stat.Ready(IssueCounts(open = 5, blocked = 1)), state.issues)
+        assertEquals(Stat.Ready(portfolio), state.portfolio)
+        assertTrue(state.refreshFailed)
+    }
+
+    @Test
     fun `a site's open issues add up its projects', and a scope seen before costs nothing`() = runTest {
         repository.portfolio = ApiResult.Success(portfolio)
         repository.issues[1] = ApiResult.Success(IssueCounts(open = 5, blocked = 1))
