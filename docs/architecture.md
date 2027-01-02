@@ -78,7 +78,7 @@ instead of blank strings.
 | Piece | What it does |
 |---|---|
 | `AuthInterceptor` | Adds `Authorization: Bearer <access token>`, refreshing it first when it's about to expire |
-| `OrganizationInterceptor` | Adds `X-Organization-Id` from `SelectedOrganization`, unless the call sets it itself |
+| `OrganizationInterceptor` | Adds `X-Organization-Id` from `SelectedOrganization`, unless the call sets it itself or asks across all of them |
 | `TokenAuthenticator` | On a 401, refreshes the token once and retries. If Keycloak refuses the refresh token, the session ends as expired; a network or server failure leaves it signed in |
 | `safeApiCall` | Turns every result into `ApiResult`: HTTP status to `AppError`, using the backend's `ProblemDetail` body |
 
@@ -98,11 +98,14 @@ instead of blank strings.
   (`Loading`, `SignedOut`, `SignedIn(organizationId)`) as a `StateFlow`, refreshes one request at a
   time when several fail together, and serializes writes to the store so a late write from an old
   session can't overwrite a newer one.
-* **Organizations.** The access token's `groups` claim lists the user's organizations
-  (`/org-5/…`). The picker asks the backend for their details; a single active organization is chosen
-  automatically. It finds the user with `GET /api/v1/user/web`, not `/api/v1/user`: that call is also where
-  the backend turns an accepted invitation into an employee. A 404 from it means an account in no
-  organization yet, so the picker says to ask an admin for an invitation, and offers to check again.
+* **Organizations.** The backend decides which organizations the user belongs to; the picker lists them,
+  and a single active one is chosen automatically. `MainViewModel` asks again on launch and when the app
+  comes back to the front: it offers to switch when there are several, and returns to the picker when the
+  selected one is no longer theirs. Both ask `GET /api/v1/user/web` for the user first, without naming an
+  organization: that call is also where the backend turns an accepted invitation into an employee. A 404
+  from it means an account in no organization yet, so the picker says to ask an admin for an invitation,
+  and offers to check again. The access token's `groups` claim (`/org-5/…`) only stands in until the
+  backend has answered.
 
 ## Navigation
 

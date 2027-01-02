@@ -74,8 +74,15 @@ class SessionManager @Inject constructor(
     }
 
     /** Sets the organization sent as `X-Organization-Id`; null goes back to the organization picker. */
-    suspend fun selectOrganization(organizationId: Long?) {
+    suspend fun selectOrganization(organizationId: Long?) = setOrganization(organizationId)
+
+    /** Goes back to the organization picker, unless the user has moved on from [selected] in the meantime. */
+    suspend fun clearOrganizationIf(selected: Long) = setOrganization(null, onlyFrom = selected)
+
+    private suspend fun setOrganization(organizationId: Long?, onlyFrom: Long? = null) {
         storeLock.withLock {
+            // Compared once the lock is held, so after any switch being saved; screens call these on the main thread.
+            if (onlyFrom != null && (_state.value as? SessionState.SignedIn)?.organizationId != onlyFrom) return
             if (tokens.get() == null) return
             persist { store.saveOrganization(organizationId) }
         }

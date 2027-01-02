@@ -61,4 +61,13 @@ class OrganizationInterceptorTest {
 
         assertEquals("7", sentHeader(request))
     }
+
+    @Test
+    fun `a call across organizations sends no header, even with one selected`() {
+        selectedOrganization.select(42)
+        val request =
+            Request.Builder().url(server.url("/")).header(OrganizationInterceptor.HEADER, OrganizationInterceptor.NO_ORGANIZATION).build()
+
+        assertNull(sentHeader(request))
+    }
 }

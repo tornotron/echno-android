@@ -60,8 +60,8 @@ class OrganizationPickerViewModel @Inject constructor(
                     if (organizations.size == 1 && organizations.single().isActive) {
                         sessionManager.selectOrganization(organizations.single().id)
                     } else {
-                        // Joined one just now: Switch Organization is offered from what the token lists, so get one
-                        // that lists it. Failing that, it appears after the next refresh.
+                        // Joined one just now: get a token that lists it, which is what Switch Organization goes by
+                        // until the server has answered. Failing that, the next refresh brings it.
                         if (organizations.size > 1 && organizations.any { it.id !in memberOf }) sessionManager.refreshMemberships()
                         _uiState.value = OrganizationPickerUiState.Loaded(organizations)
                     }

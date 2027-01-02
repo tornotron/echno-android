@@ -7,6 +7,8 @@ import java.security.ProviderException
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -71,6 +73,41 @@ class SessionManagerTest {
         assertEquals(SessionState.SignedIn(7), manager.state.value)
         assertEquals(7L, store.stored.organizationId)
         assertEquals(7L, selectedOrganization.id.value)
+    }
+
+    @Test
+    fun `leaving an organization doesn't undo a switch that was still being saved`() = runTest {
+        val stored = FakeSessionStore(StoredSession(tokens("a1"), 5))
+        val saving = CompletableDeferred<Unit>()
+        val store =
+            object : SessionStore by stored {
+                override suspend fun saveOrganization(organizationId: Long?) {
+                    saving.await()
+                    stored.saveOrganization(organizationId)
+                }
+            }
+        val manager = manager(store)
+
+        launch { manager.selectOrganization(7) }
+        runCurrent()
+        launch { manager.clearOrganizationIf(5) }
+        runCurrent()
+        saving.complete(Unit)
+        runCurrent()
+
+        assertEquals(SessionState.SignedIn(7), manager.state.value)
+        assertEquals(7L, stored.stored.organizationId)
+    }
+
+    @Test
+    fun `leaving the selected organization goes back to the picker`() = runTest {
+        val store = FakeSessionStore(StoredSession(tokens("a1"), 5))
+        val manager = manager(store)
+
+        manager.clearOrganizationIf(5)
+
+        assertEquals(SessionState.SignedIn(null), manager.state.value)
+        assertNull(store.stored.organizationId)
     }
 
     @Test
