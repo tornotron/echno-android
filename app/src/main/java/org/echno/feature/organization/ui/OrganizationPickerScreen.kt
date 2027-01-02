@@ -1,5 +1,6 @@
 package org.echno.feature.organization.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -95,7 +96,13 @@ fun OrganizationPickerContent(
                         if (uiState.organizations.isEmpty()) {
                             NoOrganization(onCheckAgain = onRetry, onSignOut = onSignOut)
                         } else {
-                            OrganizationGrid(uiState.organizations, onSelect, wide = layoutWidth == LayoutWidth.Expanded)
+                            OrganizationGrid(
+                                uiState.organizations,
+                                onSelect,
+                                onCheckAgain = onRetry,
+                                onSignOut = onSignOut,
+                                wide = layoutWidth == LayoutWidth.Expanded
+                            )
                         }
                 }
             }
@@ -104,7 +111,13 @@ fun OrganizationPickerContent(
 }
 
 @Composable
-private fun OrganizationGrid(organizations: List<Organization>, onSelect: (Long) -> Unit, wide: Boolean) {
+private fun OrganizationGrid(
+    organizations: List<Organization>,
+    onSelect: (Long) -> Unit,
+    onCheckAgain: () -> Unit,
+    onSignOut: () -> Unit,
+    wide: Boolean
+) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyVerticalGrid(
             // A fixed count, not "as many as fit": the column count follows the layout, so an
@@ -117,7 +130,7 @@ private fun OrganizationGrid(organizations: List<Organization>, onSelect: (Long)
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    stringResource(R.string.organization_picker_message),
+                    stringResource(messageFor(organizations)),
                     modifier = Modifier.padding(bottom = 4.dp),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -126,8 +139,24 @@ private fun OrganizationGrid(organizations: List<Organization>, onSelect: (Long)
             items(organizations, key = { it.id }) { organization ->
                 OrganizationCard(organization, onClick = { onSelect(organization.id) })
             }
+            // None here can be chosen: the same ways on as for somebody in no organization.
+            if (organizations.none { it.isActive }) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Box(contentAlignment = Alignment.Center) {
+                        CheckAgainOrSignOut(onCheckAgain, onSignOut, Modifier.widthIn(max = 640.dp))
+                    }
+                }
+            }
         }
     }
+}
+
+/** Says why there is nothing to choose when every organization is inactive. */
+@StringRes
+private fun messageFor(organizations: List<Organization>): Int = when {
+    organizations.any { it.isActive } -> R.string.organization_picker_message
+    organizations.size == 1 -> R.string.organization_picker_message_inactive
+    else -> R.string.organization_picker_message_all_inactive
 }
 
 /** An organization to work in. An inactive one can't be chosen: the card is dimmed and tagged. */
@@ -179,15 +208,21 @@ private fun NoOrganization(onCheckAgain: () -> Unit, onSignOut: () -> Unit) {
         message = stringResource(R.string.organization_none_message),
         modifier = Modifier.navigationBarsPadding()
     ) {
-        Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            PrimaryButton(
-                stringResource(R.string.organization_none_check),
-                onClick = onCheckAgain,
-                modifier = Modifier.fillMaxWidth(),
-                height = 52.dp
-            )
-            OutlineButton(stringResource(R.string.action_sign_out), onClick = onSignOut, modifier = Modifier.fillMaxWidth(), height = 52.dp)
-        }
+        CheckAgainOrSignOut(onCheckAgain, onSignOut)
+    }
+}
+
+/** The ways on for somebody with no organization to work in. An admin may have changed that, so checking again can let them in. */
+@Composable
+private fun CheckAgainOrSignOut(onCheckAgain: () -> Unit, onSignOut: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        PrimaryButton(
+            stringResource(R.string.organization_none_check),
+            onClick = onCheckAgain,
+            modifier = Modifier.fillMaxWidth(),
+            height = 52.dp
+        )
+        OutlineButton(stringResource(R.string.action_sign_out), onClick = onSignOut, modifier = Modifier.fillMaxWidth(), height = 52.dp)
     }
 }
 

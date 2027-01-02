@@ -70,6 +70,8 @@
     <!-- Organizations and account -->
     <string name="organization_picker_title">Choose Organization</string>
     <string name="organization_picker_message">You belong to more than one organization. Choose the one to work in; you can switch later from the Account menu.</string>
+    <string name="organization_picker_message_inactive">Your organization is inactive, so you can\'t work in it. Ask your company\'s Echno admin to reactivate it, or to invite you to another organization by email.</string>
+    <string name="organization_picker_message_all_inactive">Your organizations are inactive, so you can\'t work in them. Ask your company\'s Echno admin to reactivate one, or to invite you to another organization by email.</string>
     <string name="organization_error_title">Couldn\'t load your organizations</string>
     <string name="organization_inactive">Inactive</string>
     <string name="organization_none_title">You\'re not in an organization yet</string>

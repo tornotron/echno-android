@@ -85,6 +85,19 @@ class OrganizationPickerViewModelTest {
     }
 
     @Test
+    fun `an inactive organization that was reactivated is entered on checking again`() = runTest {
+        repository.result = ApiResult.Success(listOf(malabar.copy(isActive = false)))
+        val viewModel = OrganizationPickerViewModel(repository, session)
+        advanceUntilIdle()
+
+        repository.result = ApiResult.Success(listOf(malabar))
+        viewModel.retry()
+        advanceUntilIdle()
+
+        assertEquals(SessionState.SignedIn(5), session.state.value)
+    }
+
+    @Test
     fun `choosing one selects it for the session`() = runTest {
         repository.result = ApiResult.Success(listOf(malabar, periyar))
         val viewModel = OrganizationPickerViewModel(repository, session)

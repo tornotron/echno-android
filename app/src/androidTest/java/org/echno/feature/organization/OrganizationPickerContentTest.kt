@@ -58,6 +58,50 @@ class OrganizationPickerContentTest {
     }
 
     @Test
+    fun aSingleInactiveOrganization_saysSo_andOffersToCheckAgainAndSignOut() {
+        show(OrganizationPickerUiState.Loaded(listOf(Organization(12, "Periyar Infra", null, isActive = false))))
+
+        composeRule.onNodeWithText("Your organization is inactive", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("more than one organization", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Check Again").performClick()
+        // Sign Out is in the header and below the organization.
+        composeRule.onAllNodesWithText("Sign Out")[1].performClick()
+
+        assertEquals(1, retries)
+        assertEquals(1, signOuts)
+    }
+
+    @Test
+    fun severalInactiveOrganizations_sayThatNoneCanBeChosen() {
+        show(
+            OrganizationPickerUiState.Loaded(
+                listOf(
+                    Organization(5, "Malabar Builders", null, isActive = false),
+                    Organization(12, "Periyar Infra", null, isActive = false)
+                )
+            )
+        )
+
+        composeRule.onNodeWithText("Your organizations are inactive", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Check Again").assertIsDisplayed()
+    }
+
+    @Test
+    fun withAnActiveOrganization_onlyTheChoiceIsOffered() {
+        show(
+            OrganizationPickerUiState.Loaded(
+                listOf(
+                    Organization(5, "Malabar Builders", null, isActive = true),
+                    Organization(12, "Periyar Infra", null, isActive = false)
+                )
+            )
+        )
+
+        composeRule.onNodeWithText("You belong to more than one organization", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Check Again").assertDoesNotExist()
+    }
+
+    @Test
     fun noOrganization_explainsAndOffersToCheckAgainAndSignOut() {
         show(OrganizationPickerUiState.Loaded(emptyList()))
 
