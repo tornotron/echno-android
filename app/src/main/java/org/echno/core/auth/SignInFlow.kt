@@ -110,7 +110,7 @@ class AppAuthSignInFlow @Inject constructor(
 
     private companion object {
         // offline_access: a refresh token that outlives the browser session, so field staff stay
-        // signed in for weeks (local-docs/keycloak-setup.md, decision 1).
+        // signed in for weeks.
         const val SCOPES = "openid profile email offline_access"
     }
 }

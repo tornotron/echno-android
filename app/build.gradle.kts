@@ -41,7 +41,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // The public client registered in Keycloak (local-docs/keycloak-setup.md). The redirect URI
+        // The public client registered in Keycloak (docs/keycloak-client.md). The redirect URI
         // depends on the application id, so it is added per variant in androidComponents below.
         buildConfigField("String", "AUTH_CLIENT_ID", "\"echno-android-client\"")
     }

@@ -91,8 +91,8 @@ instead of blank strings.
   Tab and receives the redirect (`org.echno[.dev|.staging]:/oauth2redirect`). The code exchange,
   refresh and revoke are form posts over OkHttp (`KeycloakTokenService`), because AppAuth's own HTTP
   refuses the plain `http://` a local Keycloak uses. Client setup: [keycloak-client.md](keycloak-client.md).
-* **Storage.** `SessionStore` keeps the tokens and the selected organization in DataStore, encrypted
-  with AES-256-GCM by a key in the Android Keystore (`TokenCipher`). The file is excluded from backups.
+* **Storage.** `SessionStore` keeps the tokens and the selected organization's id in DataStore. The
+  tokens are encrypted with AES-256-GCM by a key in the Android Keystore (`TokenCipher`); the id is not. The file is excluded from backups.
   A session that can't be decrypted (the key is gone after a restore) counts as signed out.
 * **`SessionManager`** is the single owner of the session. It exposes `SessionState`
   (`Loading`, `SignedOut`, `SignedIn(organizationId)`) as a `StateFlow`, refreshes one request at a

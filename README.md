@@ -52,7 +52,7 @@ Versions live in [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 ### Build and run
 
 ```bash
-git clone https://github.com/abinkjohny/echno-android.git
+git clone https://github.com/tornotron/echno-android.git
 cd echno-android
 ./gradlew assembleStagingDebug      # or open the folder in Android Studio and press Run
 ```

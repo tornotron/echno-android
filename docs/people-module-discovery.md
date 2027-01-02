@@ -146,7 +146,7 @@ returning `ApiResult<T>`, and a sealed `UiState` per screen. Each feature has `d
   for marking attendance.
 - **Charts.** There is no chart library; the doughnut and bar chart would be drawn with Compose
   `Canvas`, which needs no new dependency.
-- **Images.** Coil is already a dependency, for `profilePictureUrl`.
+- **Images.** There is no image loading library; `profilePictureUrl` would need one, such as Coil.
 
 **Live updates:** there is no push, WebSocket or SSE for these domains (the backend's SSE is
 chat-only). Home uses polling on resume plus pull-to-refresh; People should do the same.
